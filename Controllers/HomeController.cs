@@ -16,7 +16,7 @@ namespace Assigmemt_Thanh_C4.Controllers
             _context = context;
         }
 
-        // Trang chủ
+        /// Trang chủ 
         public async Task<IActionResult> Index(int? danhMucId, string searchString, string sortOrder)
         {
             ViewBag.CurrentDanhMuc = danhMucId;
