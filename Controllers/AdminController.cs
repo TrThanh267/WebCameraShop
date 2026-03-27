@@ -19,7 +19,7 @@ namespace BanMayAnh.Controllers
         {
             _context = context;
         }
-
+        // Hùng - chức năng thống kê doanh thu
         // Dashboard
         public async Task<IActionResult> Index()
         {
