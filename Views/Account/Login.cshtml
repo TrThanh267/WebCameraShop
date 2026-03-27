@@ -32,33 +32,33 @@
         text-align: center;
     }
 
-    .login-left h2 {
-        font-size: 2.5rem;
-        font-weight: bold;
-        margin-bottom: 20px;
-    }
+        .login-left h2 {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
 
-    .login-left p {
-        font-size: 1.1rem;
-        opacity: 0.9;
-    }
+        .login-left p {
+            font-size: 1.1rem;
+            opacity: .9;
+        }
 
-    .login-left .feature-list {
-        list-style: none;
-        padding: 0;
-        margin-top: 30px;
-        text-align: left;
-    }
+        .login-left .feature-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+            text-align: left;
+        }
 
-    .login-left .feature-list li {
-        padding: 10px 0;
-        font-size: 1rem;
-    }
+            .login-left .feature-list li {
+                padding: 10px 0;
+                font-size: 1rem;
+            }
 
-    .login-left .feature-list i {
-        margin-right: 10px;
-        width: 20px;
-    }
+            .login-left .feature-list i {
+                margin-right: 10px;
+                width: 20px;
+            }
 
     .login-right {
         padding: 60px 50px;
@@ -80,13 +80,13 @@
         padding: 12px 15px;
         border-radius: 10px;
         border: 2px solid #e9ecef;
-        transition: all 0.3s;
+        transition: all .3s;
     }
 
-    .form-control:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
-    }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 .2rem rgba(102,126,234,.15);
+        }
 
     .input-group-text {
         background: transparent;
@@ -108,14 +108,14 @@
         border-radius: 10px;
         font-weight: bold;
         font-size: 1.1rem;
-        transition: all 0.3s;
+        transition: all .3s;
     }
 
-    .btn-login:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
-        color: white;
-    }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,.4);
+            color: white;
+        }
 
     .divider {
         text-align: center;
@@ -123,48 +123,39 @@
         position: relative;
     }
 
-    .divider::before {
-        content: "";
-        position: absolute;
-        top: 50%;
-        left: 0;
-        right: 0;
-        height: 1px;
-        background: #e9ecef;
+        .divider::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 15px;
+            position: relative;
+            color: #7f8c8d;
+        }
+
+    /* Link quên mật khẩu */
+    .forgot-link {
+        display: block;
+        text-align: right;
+        font-size: .85rem;
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        margin-top: .3rem;
+        margin-bottom: .5rem;
     }
 
-    .divider span {
-        background: white;
-        padding: 0 15px;
-        position: relative;
-        color: #7f8c8d;
-    }
-
-    .demo-accounts {
-        background: #f8f9fa;
-        padding: 15px;
-        border-radius: 10px;
-        margin-top: 20px;
-        font-size: 0.9rem;
-    }
-
-    .demo-accounts h6 {
-        color: #2c3e50;
-        font-weight: bold;
-        margin-bottom: 10px;
-    }
-
-    .demo-accounts p {
-        margin: 5px 0;
-        color: #495057;
-    }
-
-    .demo-accounts code {
-        background: white;
-        padding: 2px 8px;
-        border-radius: 5px;
-        color: #e74c3c;
-    }
+        .forgot-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
 </style>
 
 <div class="login-container">
@@ -185,7 +176,7 @@
                 </div>
             </div>
 
-            <!-- Right Side - Login Form -->
+            <!-- Right Side -->
             <div class="col-lg-7">
                 <div class="login-right">
                     <h1 class="login-title">Đăng nhập</h1>
@@ -198,7 +189,6 @@
                             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                         </div>
                     }
-
                     @if (TempData["Success"] != null)
                     {
                         <div class="alert alert-success alert-dismissible fade show">
@@ -214,30 +204,29 @@
                         <div class="mb-3">
                             <label class="form-label">Tên đăng nhập</label>
                             <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-user"></i>
-                                </span>
-                                <input type="text" name="tenDangNhap" class="form-control" 
+                                <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                <input type="text" name="tenDangNhap" class="form-control"
                                        placeholder="Nhập tên đăng nhập" required autofocus />
                             </div>
                         </div>
 
-                        <div class="mb-3">
+                        <div class="mb-1">
                             <label class="form-label">Mật khẩu</label>
                             <div class="input-group">
-                                <span class="input-group-text">
-                                    <i class="fas fa-lock"></i>
-                                </span>
-                                <input type="password" name="matKhau" class="form-control" 
+                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                                <input type="password" name="matKhau" class="form-control"
                                        placeholder="Nhập mật khẩu" required />
                             </div>
                         </div>
 
+                        <!-- ← THÊM LINK QUÊN MẬT KHẨU -->
+                        <a asp-action="QuenMatKhau" class="forgot-link">
+                            <i class="fas fa-key me-1"></i> Quên mật khẩu?
+                        </a>
+
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" id="rememberMe">
-                            <label class="form-check-label" for="rememberMe">
-                                Ghi nhớ đăng nhập
-                            </label>
+                            <label class="form-check-label" for="rememberMe">Ghi nhớ đăng nhập</label>
                         </div>
 
                         <button type="submit" class="btn btn-login w-100">
@@ -245,16 +234,13 @@
                         </button>
                     </form>
 
-                    <div class="divider">
-                        <span>hoặc</span>
-                    </div>
+                    <div class="divider"><span>hoặc</span></div>
 
                     <div class="text-center">
                         <p class="mb-0">
-                            Chưa có tài khoản? 
-                            <a asp-action="Register" class="fw-bold" style="color: #667eea;">Đăng ký ngay</a>
+                            Chưa có tài khoản?
+                            <a asp-action="Register" class="fw-bold" style="color:#667eea;">Đăng ký ngay</a>
                         </p>
-                    </div>
                     </div>
                 </div>
             </div>

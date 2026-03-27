@@ -7,1523 +7,2322 @@
                    ?? new List<DanhMuc>();
 }
 
-<style>
-    /* =========================================================
-           IMPORT FONTS
-        ========================================================= */
-    @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap');
 
-    /* =========================================================
-           ROOT & RESET
-        ========================================================= */
-    :root {
-        --bg: #06080f;
-        --card-bg: rgba(14, 20, 38, 0.72);
-        --card-hover: rgba(20, 30, 55, 0.92);
-        --accent: #4f8ef7;
-        --text: #f0f4ff;
-        --muted: #7a8aaa;
-        --spring: cubic-bezier(0.34,1.56,0.64,1);
-    }
+@* ================================================================
+   HƯỚNG DẪN THÊM ẢNH VÀO CÁC VỊ TRÍ:
 
-    /* =========================================================
-           HERO
-        ========================================================= */
-    .cs-hero {
-        position: relative;
-        height: 520px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        text-align: center;
-        color: #fff;
-        margin-bottom: 0;
-    }
+   1. HERO VIDEO (nền động):
+      Tìm thẻ <video id="hero-video">
+      Thêm: <source src="~/Videos/TenVideo.mp4" type="video/mp4">
+      Hoặc thay poster="" bằng đường dẫn ảnh tĩnh
 
-        .cs-hero video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 0;
-        }
+   2. ABOUT IMAGE (phần giới thiệu mở rộng):
+      Tìm div class="about-img-mask"
+      Thêm <img src="~/images/about.jpg" class="about-photo"> vào trong
 
-        .cs-hero::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(to bottom, rgba(6,8,15,0.35) 0%, rgba(6,8,15,0.55) 70%, rgba(6,8,15,1) 100%);
-            z-index: 1;
-        }
+   3. STORY / FEATURED IMAGE (phần nổi bật):
+      Tìm div class="story-frame"
+      Thêm <img src="~/images/featured-camera.jpg" class="story-photo">
 
-    .cs-hero-content {
-        position: relative;
-        z-index: 2;
-        padding: 0 1rem;
-    }
+   4. LOGO THƯƠNG HIỆU:
+      Tìm div class="brand-track"
+      Thay span text thành <img src="~/images/brand-X.png" alt="Canon">
 
-    .cs-hero-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: clamp(3rem, 8vw, 6rem);
-        letter-spacing: 4px;
-        line-height: 1;
-        margin-bottom: 0.5rem;
-        background: linear-gradient(135deg, #fff 30%, #7ab0ff);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
+   5. ẢNH SẢN PHẨM: Tự động lấy từ DB (byte[] → base64)
+================================================================ *@
 
-    .cs-hero-sub {
-        font-family: 'DM Sans', sans-serif;
-        letter-spacing: 6px;
-        font-size: 0.85rem;
-        text-transform: uppercase;
-        color: rgba(255,255,255,0.55);
-        margin-bottom: 1.8rem;
-    }
+        <style>
+            @@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+            @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap');
 
-    .cs-hero-search {
-        display: flex;
-        justify-content: center;
-        gap: 0;
-        max-width: 520px;
-        margin: 0 auto;
-    }
-
-        .cs-hero-search input {
-            flex: 1;
-            background: rgba(255,255,255,0.1);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.18);
-            border-right: none;
-            color: #fff;
-            padding: 0.75rem 1.2rem;
-            border-radius: 30px 0 0 30px;
-            font-family: 'DM Sans', sans-serif;
-            font-size: 0.9rem;
-            outline: none;
-        }
-
-            .cs-hero-search input::placeholder {
-                color: rgba(255,255,255,0.45);
+            /* ── ROOT ──────────────────────────────────────────────── */
+            :root {
+                --bg: #05060c;
+                --surface: rgba(12, 14, 26, .85);
+                --accent: #c8ff00; /* lime neon – màu chủ đạo */
+                --accent2: #ff6b00; /* cam – màu phụ */
+                --text: #e8ecf8;
+                --muted: #5a6480;
+                --border: rgba(200,255,0,.10);
+                --ease: cubic-bezier(.22,1,.36,1);
+                --spring: cubic-bezier(.34,1.56,.64,1);
             }
 
-            .cs-hero-search input:focus {
-                background: rgba(255,255,255,0.15);
-                border-color: rgba(255,255,255,0.35);
+            html {
+                scroll-behavior: smooth;
             }
 
-        .cs-hero-search button {
-            background: var(--accent);
-            border: none;
-            color: #fff;
-            padding: 0.75rem 1.4rem;
-            border-radius: 0 30px 30px 0;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background 0.2s;
-        }
-
-            .cs-hero-search button:hover {
-                background: #2e6fd8;
+            body {
+                background: var(--bg);
+                font-family: 'Space Grotesk', sans-serif;
+                color: var(--text);
+                overflow-x: hidden;
             }
 
-
-    .cs-section {
-        background: var(--bg);
-        padding: 4rem 0 2rem;
-        font-family: 'DM Sans', sans-serif;
-    }
-
-    .cs-section-label {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 0.78rem;
-        letter-spacing: 5px;
-        color: var(--accent);
-        text-transform: uppercase;
-        text-align: center;
-        margin-bottom: 0.4rem;
-    }
-
-    .cs-section-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: clamp(2.2rem, 5vw, 3.5rem);
-        letter-spacing: 2px;
-        color: var(--text);
-        text-align: center;
-        margin-bottom: 3rem;
-        background: linear-gradient(to right, #fff, #94a3b8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    /* --- CARD GRID --- */
-    .cat-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 2.5rem 2rem;
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 1.5rem;
-    }
-
-    /* --- INDIVIDUAL CARD --- */
-    .cat-card {
-        background: var(--card-bg);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border: 1px solid rgba(255,255,255,0.055);
-        border-radius: 20px;
-        overflow: hidden;
-        position: relative;
-        height: 270px;
-        display: flex;
-        flex-direction: column;
-        cursor: pointer;
-        outline: none;
-        opacity: 0;
-        transform: translateY(28px);
-        animation: catFadeUp 0.55s ease-out forwards;
-        transition: transform 0.4s var(--spring), box-shadow 0.4s ease, background 0.3s ease, border-color 0.3s ease;
-    }
-
-        /* staggered entrance */
-        .cat-card:nth-child(1) {
-            animation-delay: 0.05s;
-        }
-
-        .cat-card:nth-child(2) {
-            animation-delay: 0.13s;
-        }
-
-        .cat-card:nth-child(3) {
-            animation-delay: 0.21s;
-        }
-
-        .cat-card:nth-child(4) {
-            animation-delay: 0.29s;
-        }
-
-        .cat-card:nth-child(5) {
-            animation-delay: 0.37s;
-        }
-
-        .cat-card:nth-child(6) {
-            animation-delay: 0.45s;
-        }
-
-        .cat-card:hover {
-            transform: translateY(-12px) scale(1.02);
-            background: var(--card-hover);
-            border-color: rgba(255,255,255,0.10);
-        }
-
-    /* Gradient banner */
-    .cat-card-banner {
-        height: 150px;
-        position: relative;
-        overflow: hidden;
-        flex-shrink: 0;
-        transition: height 0.35s var(--spring);
-    }
-
-        /* Shine sweep */
-        .cat-card-banner::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 50%;
-            height: 100%;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.14), transparent);
-            transform: skewX(-18deg);
-            animation: catShine 7s infinite;
-        }
-
-    /* Big icon floating */
-    .cat-icon-wrap {
-        position: absolute;
-        top: 18px;
-        right: 20px;
-        width: 130px;
-        height: 130px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 10;
-        pointer-events: none;
-        transition: transform 0.12s linear;
-    }
-
-        .cat-icon-wrap i {
-            font-size: 5rem;
-            filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55));
-            color: rgba(255,255,255,0.92);
-            animation: catFloat 4s ease-in-out infinite;
-        }
-
-    .cat-card:nth-child(even) .cat-icon-wrap i {
-        animation-delay: -2s;
-    }
-
-    .cat-card:nth-child(3n) .cat-icon-wrap i {
-        animation-delay: -1s;
-    }
-
-    /* Card body */
-    .cat-card-body {
-        padding: 1.2rem 1.4rem;
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        justify-content: flex-end;
-        z-index: 5;
-    }
-
-    .cat-card-name {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.55rem;
-        letter-spacing: 0.5px;
-        color: var(--text);
-        margin-bottom: 0.2rem;
-        text-shadow: 0 2px 6px rgba(0,0,0,0.5);
-    }
-
-    .cat-card-count {
-        font-size: 0.78rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        color: var(--muted);
-        transition: color 0.2s;
-    }
-
-    .cat-card:hover .cat-card-count {
-        color: var(--accent);
-    }
-
-    /* Expanded details (hidden by default) */
-    .cat-details {
-        display: none;
-        padding: 0 1.4rem 1.2rem;
-        z-index: 5;
-        font-size: 0.88rem;
-        color: #9ab0d0;
-        line-height: 1.65;
-        animation: catFadeUp 0.45s ease 0.2s both;
-    }
-
-    /* ---- EXPANDED / MODAL STATE ---- */
-    .cat-card.expanded {
-        position: fixed;
-        inset: 0;
-        width: 100vw;
-        height: 100vh;
-        z-index: 200;
-        border-radius: 0;
-        cursor: default;
-        overflow-y: auto;
-        background: rgba(6,8,15,0.96);
-        backdrop-filter: blur(22px);
-        -webkit-backdrop-filter: blur(22px);
-        flex-direction: row;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        transform: none !important;
-    }
-
-        .cat-card.expanded:hover {
-            transform: none;
-        }
-
-        .cat-card.expanded .cat-card-banner {
-            position: absolute;
-            inset: 0;
-            height: 100vh;
-            width: 100vw;
-            opacity: 0.12;
-            z-index: -1;
-        }
-
-        .cat-card.expanded .cat-icon-wrap {
-            position: relative;
-            top: auto;
-            right: auto;
-            width: 38vw;
-            max-width: 420px;
-            height: 55vh;
-        }
-
-            .cat-card.expanded .cat-icon-wrap i {
-                font-size: clamp(5rem, 12vw, 10rem);
-                animation: none;
-                transform: scale(1.1);
+            /* Ẩn thanh cuộn ngang của body khi mở rộng */
+            .page-wrap {
+                overflow-x: clip;
             }
 
-        .cat-card.expanded .cat-card-body {
-            max-width: 560px;
-            padding: 2.5rem;
-            justify-content: center;
-        }
-
-        .cat-card.expanded .cat-card-name {
-            font-size: clamp(2.5rem, 6vw, 4.5rem);
-            line-height: 1;
-            margin-bottom: 0.8rem;
-        }
-
-        .cat-card.expanded .cat-card-count {
-            font-size: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .cat-card.expanded .cat-details {
-            display: block;
-        }
-
-    /* Close button */
-    .cat-close {
-        position: fixed;
-        top: 1.8rem;
-        right: 2rem;
-        background: rgba(255,255,255,0.06);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255,255,255,0.1);
-        color: #fff;
-        border-radius: 50%;
-        width: 50px;
-        height: 50px;
-        font-size: 1.7rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        opacity: 0;
-        pointer-events: none;
-        transition: all 0.3s;
-        z-index: 210;
-    }
-
-        .cat-close:hover {
-            background: rgba(255,255,255,0.15);
-            transform: rotate(90deg) scale(1.1);
-            color: #f87171;
-        }
-
-    .cat-card.expanded .cat-close {
-        opacity: 1;
-        pointer-events: auto;
-    }
-
-    /* Product list inside expanded */
-    .cat-product-list {
-        margin-top: 1.2rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.6rem;
-    }
-
-    .cat-product-chip {
-        background: rgba(79,142,247,0.15);
-        border: 1px solid rgba(79,142,247,0.3);
-        color: #7ab0ff;
-        padding: 0.35rem 0.9rem;
-        border-radius: 20px;
-        font-size: 0.82rem;
-        font-weight: 500;
-        text-decoration: none;
-        transition: all 0.2s;
-        white-space: nowrap;
-    }
-
-        .cat-product-chip:hover {
-            background: rgba(79,142,247,0.3);
-            color: #fff;
-            transform: translateY(-2px);
-        }
-
-    .cat-view-all {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 1.5rem;
-        background: var(--accent);
-        color: #fff;
-        padding: 0.7rem 1.6rem;
-        border-radius: 30px;
-        font-weight: 600;
-        font-size: 0.9rem;
-        text-decoration: none;
-        transition: all 0.25s;
-    }
-
-        .cat-view-all:hover {
-            background: #2e6fd8;
-            color: #fff;
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(79,142,247,0.35);
-        }
-
-    body.cat-modal-open {
-        overflow: hidden;
-    }
-
-    /* =========================================================
-           PRODUCT SECTION (dưới category cards)
-        ========================================================= */
-    .prod-section {
-        background: var(--bg);
-        padding: 2rem 0 4rem;
-        font-family: 'DM Sans', sans-serif;
-    }
-
-    .prod-toolbar {
-        max-width: 1200px;
-        margin: 0 auto 2rem;
-        padding: 0 1.5rem;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    .prod-toolbar-title {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.6rem;
-        letter-spacing: 1px;
-        color: var(--text);
-    }
-
-    .prod-toolbar-right {
-        display: flex;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-    }
-
-    .sort-pill {
-        background: rgba(255,255,255,0.06);
-        border: 1px solid rgba(255,255,255,0.1);
-        color: var(--muted);
-        padding: 0.4rem 1rem;
-        border-radius: 20px;
-        font-size: 0.8rem;
-        cursor: pointer;
-        transition: all 0.2s;
-        font-family: 'DM Sans', sans-serif;
-        text-decoration: none;
-    }
-
-        .sort-pill:hover, .sort-pill.active {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-
-    /* Product grid */
-    .prod-grid {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 1.5rem;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1.8rem;
-    }
-
-    .prod-card {
-        background: var(--card-bg);
-        border: 1px solid rgba(255,255,255,0.055);
-        border-radius: 16px;
-        overflow: hidden;
-        transition: transform 0.3s var(--spring), box-shadow 0.3s ease, border-color 0.3s;
-        cursor: pointer;
-        opacity: 0;
-        transform: translateY(20px);
-        animation: catFadeUp 0.5s ease-out forwards;
-    }
-
-        .prod-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            border-color: rgba(79,142,247,0.25);
-        }
-
-    .prod-img {
-        height: 185px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, rgba(14,24,48,0.9), rgba(6,8,15,1));
-        position: relative;
-    }
-
-        .prod-img img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.4s ease;
-        }
-
-    .prod-card:hover .prod-img img {
-        transform: scale(1.07);
-    }
-
-    .prod-badge {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        background: rgba(239,68,68,0.9);
-        color: #fff;
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        padding: 0.25rem 0.65rem;
-        border-radius: 20px;
-        backdrop-filter: blur(6px);
-    }
-
-        .prod-badge.out {
-            background: rgba(100,116,139,0.9);
-        }
-
-    .prod-body {
-        padding: 1rem 1.1rem 1.2rem;
-    }
-
-    .prod-cat {
-        font-size: 0.7rem;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        color: var(--accent);
-        margin-bottom: 0.35rem;
-    }
-
-    .prod-name {
-        font-family: 'DM Sans', sans-serif;
-        font-weight: 600;
-        font-size: 0.95rem;
-        color: var(--text);
-        margin-bottom: 0.3rem;
-        line-height: 1.35;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-    }
-
-    .prod-price {
-        font-family: 'Bebas Neue', sans-serif;
-        font-size: 1.4rem;
-        letter-spacing: 0.5px;
-        color: #f87171;
-        margin-bottom: 0.25rem;
-    }
-
-    .prod-stock {
-        font-size: 0.75rem;
-        color: var(--muted);
-        margin-bottom: 0.9rem;
-    }
-
-        .prod-stock.ok {
-            color: #4ade80;
-        }
-
-        .prod-stock.low {
-            color: #fbbf24;
-        }
-
-    .prod-actions {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .prod-btn-detail {
-        flex: 1;
-        background: transparent;
-        border: 1px solid rgba(255,255,255,0.12);
-        color: var(--muted);
-        padding: 0.5rem;
-        border-radius: 10px;
-        font-size: 0.78rem;
-        font-family: 'DM Sans', sans-serif;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-align: center;
-        text-decoration: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-    }
-
-        .prod-btn-detail:hover {
-            border-color: rgba(255,255,255,0.3);
-            color: var(--text);
-            background: rgba(255,255,255,0.05);
-            text-decoration: none;
-        }
-
-    .prod-btn-cart {
-        flex: 1;
-        background: var(--accent);
-        border: none;
-        color: #fff;
-        padding: 0.5rem;
-        border-radius: 10px;
-        font-size: 0.78rem;
-        font-family: 'DM Sans', sans-serif;
-        cursor: pointer;
-        transition: all 0.2s;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-    }
-
-        .prod-btn-cart:hover {
-            background: #2e6fd8;
-            transform: translateY(-1px);
-            box-shadow: 0 5px 15px rgba(79,142,247,0.3);
-        }
-
-        .prod-btn-cart:disabled {
-            background: rgba(100,116,139,0.4);
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
-
-    /* =========================================================
-           FEATURES ROW
-        ========================================================= */
-    .feat-row {
-        background: var(--bg);
-        padding: 3rem 0 4rem;
-        font-family: 'DM Sans', sans-serif;
-        border-top: 1px solid rgba(255,255,255,0.05);
-    }
-
-    .feat-grid {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 0 1.5rem;
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-        gap: 2rem;
-    }
-
-    .feat-item {
-        text-align: center;
-        padding: 1.5rem 1rem;
-        border-radius: 14px;
-        background: rgba(14,20,38,0.5);
-        border: 1px solid rgba(255,255,255,0.05);
-        transition: border-color 0.2s, transform 0.2s;
-    }
-
-        .feat-item:hover {
-            border-color: rgba(79,142,247,0.3);
-            transform: translateY(-4px);
-        }
-
-        .feat-item i {
-            font-size: 2rem;
-            margin-bottom: 0.8rem;
-            color: var(--accent);
-        }
-
-        .feat-item h5 {
-            font-family: 'DM Sans', sans-serif;
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: var(--text);
-            margin-bottom: 0.3rem;
-        }
-
-        .feat-item p {
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin: 0;
-        }
-
-    /* =========================================================
-           CHATBOT
-        ========================================================= */
-    .chatbot-toggle {
-        position: fixed;
-        bottom: 30px;
-        right: 30px;
-        width: 58px;
-        height: 58px;
-        border-radius: 50%;
-        background: linear-gradient(135deg,#4f8ef7,#764ba2);
-        border: none;
-        color: white;
-        font-size: 1.4rem;
-        cursor: pointer;
-        box-shadow: 0 5px 20px rgba(79,142,247,0.45);
-        transition: transform 0.3s;
-        z-index: 900;
-    }
-
-        .chatbot-toggle:hover {
-            transform: scale(1.12);
-        }
-
-    .chatbot-badge {
-        position: absolute;
-        top: -5px;
-        right: -5px;
-        background: #ef4444;
-        color: white;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        font-size: 0.7rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: bold;
-    }
-
-    .chatbot-container {
-        position: fixed;
-        bottom: 100px;
-        right: 30px;
-        width: 370px;
-        height: 530px;
-        background: #0d1524;
-        border-radius: 18px;
-        box-shadow: 0 10px 40px rgba(0,0,0,0.55);
-        border: 1px solid rgba(255,255,255,0.07);
-        display: flex;
-        flex-direction: column;
-        z-index: 900;
-    }
-
-    .chatbot-header {
-        background: linear-gradient(135deg,#4f8ef7,#764ba2);
-        color: white;
-        padding: 18px 20px;
-        border-radius: 18px 18px 0 0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .chatbot-header-info {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-        .chatbot-header-info i {
-            font-size: 1.8rem;
-        }
-
-    .chatbot-close-btn {
-        background: rgba(255,255,255,0.15);
-        border: none;
-        color: white;
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-
-        .chatbot-close-btn:hover {
-            background: rgba(255,255,255,0.28);
-            transform: rotate(90deg);
-        }
-
-    .chatbot-messages {
-        flex: 1;
-        overflow-y: auto;
-        padding: 16px;
-        background: #0a1120;
-    }
-
-    .chatbot-message {
-        display: flex;
-        gap: 8px;
-        margin-bottom: 12px;
-    }
-
-    .message-avatar {
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: linear-gradient(135deg,#4f8ef7,#764ba2);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: white;
-        flex-shrink: 0;
-        font-size: 0.8rem;
-    }
-
-    .user-message .message-avatar {
-        background: rgba(255,255,255,0.08);
-    }
-
-    .message-content {
-        background: rgba(255,255,255,0.06);
-        padding: 10px 13px;
-        border-radius: 12px;
-        max-width: 78%;
-        font-size: 0.85rem;
-        color: #c8d8f0;
-        font-family: 'DM Sans',sans-serif;
-    }
-
-    .user-message {
-        flex-direction: row-reverse;
-    }
-
-        .user-message .message-content {
-            background: linear-gradient(135deg,#4f8ef7,#764ba2);
-            color: white;
-        }
-
-    .quick-replies {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-top: 8px;
-    }
-
-    .quick-reply {
-        background: rgba(79,142,247,0.1);
-        border: 1px solid rgba(79,142,247,0.3);
-        color: #7ab0ff;
-        padding: 6px 12px;
-        border-radius: 16px;
-        font-size: 0.8rem;
-        cursor: pointer;
-        transition: all 0.2s;
-        text-align: left;
-        font-family: 'DM Sans',sans-serif;
-    }
-
-        .quick-reply:hover {
-            background: rgba(79,142,247,0.25);
-            color: #fff;
-            transform: translateX(4px);
-        }
-
-    .chatbot-input-area {
-        padding: 12px;
-        background: #0d1524;
-        border-radius: 0 0 18px 18px;
-        display: flex;
-        gap: 8px;
-        border-top: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .chatbot-input {
-        flex: 1;
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 22px;
-        padding: 9px 16px;
-        font-size: 0.88rem;
-        outline: none;
-        transition: all 0.3s;
-        background: rgba(255,255,255,0.05);
-        color: #e2eaf8;
-        font-family: 'DM Sans',sans-serif;
-    }
-
-        .chatbot-input:focus {
-            border-color: var(--accent);
-        }
-
-    .chatbot-send-btn {
-        width: 42px;
-        height: 42px;
-        border-radius: 50%;
-        background: linear-gradient(135deg,#4f8ef7,#764ba2);
-        border: none;
-        color: white;
-        cursor: pointer;
-        transition: transform 0.2s;
-    }
-
-        .chatbot-send-btn:hover {
-            transform: scale(1.1);
-        }
-
-    .typing-indicator {
-        display: flex;
-        gap: 4px;
-        padding: 8px 2px;
-    }
-
-    .typing-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #4f8ef7;
-        animation: typing 1.4s infinite;
-    }
-
-        .typing-dot:nth-child(2) {
-            animation-delay: 0.2s;
-        }
-
-        .typing-dot:nth-child(3) {
-            animation-delay: 0.4s;
-        }
-
-    @@keyframes typing {
-        0%, 60%, 100% {
-            transform: translateY(0);
-        }
-
-        30% {
-            transform: translateY(-8px);
-        }
-    }
-
-    @@media(max-width:768px) {
-        .chatbot-container {
-            width: calc(100% - 36px);
-            right: 18px;
-            left: 18px;
-            bottom: 88px;
-        }
-    }
-
-    /* =========================================================
-           KEYFRAMES
-        ========================================================= */
-    @@keyframes catFadeUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    @@keyframes catShine {
-        0% {
-            left: -100%;
-        }
-
-        18% {
-            left: 200%;
-        }
-
-        100% {
-            left: 200%;
-        }
-    }
-
-    @@keyframes catFloat {
-        0%, 100% {
-            transform: translateY(0);
-        }
-
-        50% {
-            transform: translateY(-11px);
-        }
-    }
-
-    /* View Transitions */
-    ::view-transition-old(active-cat),
-    ::view-transition-new(active-cat) {
-        animation-duration: 0.55s;
-        animation-timing-function: cubic-bezier(0.34,1.56,0.64,1);
-    }
-
-    /* =========================================================
-           MOBILE
-        ========================================================= */
-    @@media (max-width: 768px) {
-        .cat-card.expanded {
-            flex-direction: column;
-            justify-content: flex-start;
-        }
-
-            .cat-card.expanded .cat-icon-wrap {
+            /* ── SCROLL REVEAL ──────────────────────────────────────── */
+            [data-reveal] {
+                opacity: 0;
+                transform: translateY(48px);
+                transition: opacity .8s var(--ease), transform .8s var(--ease);
+            }
+
+                [data-reveal].visible {
+                    opacity: 1;
+                    transform: none;
+                }
+
+            [data-reveal="left"] {
+                transform: translateX(-48px);
+            }
+
+            [data-reveal="right"] {
+                transform: translateX(48px);
+            }
+
+            [data-reveal="scale"] {
+                transform: scale(.9);
+            }
+
+                [data-reveal="left"].visible,
+                [data-reveal="right"].visible,
+                [data-reveal="scale"].visible {
+                    transform: none;
+                    opacity: 1;
+                }
+
+            /* Stagger cho grid */
+            [data-stagger] > * {
+                opacity: 0;
+                transform: translateY(32px) scale(.97);
+                transition: opacity .6s var(--ease), transform .6s var(--ease);
+            }
+
+                [data-stagger] > *.visible {
+                    opacity: 1;
+                    transform: none;
+                }
+
+            /* ── NOISE OVERLAY ──────────────────────────────────────── */
+            body::after {
+                content: '';
+                position: fixed;
+                inset: 0;
+                z-index: 9998;
+                pointer-events: none;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+                opacity: .35;
+            }
+
+            /* ── HERO ───────────────────────────────────────────────── */
+            .hero {
+                position: relative;
+                height: 100dvh;
+                min-height: 620px;
+                display: flex;
+                align-items: flex-end;
+                overflow: hidden;
+            }
+
+            /* Video nền */
+            .hero-video {
+                position: absolute;
+                inset: 0;
                 width: 100%;
-                height: 35vh;
-                margin-top: 4rem;
+                height: 100%;
+                object-fit: cover;
+                object-position: center;
+                /* ⬆ THÊM VIDEO: <source src="~/Videos/hero.mp4"> bên trong thẻ video */
             }
 
-            .cat-card.expanded .cat-card-body {
-                padding: 1.5rem;
+            /* Gradient overlay */
+            .hero::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                z-index: 1;
+                background: linear-gradient(to right, rgba(5,6,12,.92) 40%, transparent 100%), linear-gradient(to top, rgba(5,6,12,1) 0%, transparent 50%);
             }
 
-            .cat-card.expanded .cat-card-name {
-                font-size: 2.4rem;
+            /* Grid lines décor */
+            .hero-grid {
+                position: absolute;
+                inset: 0;
+                z-index: 0;
+                background-image: linear-gradient(rgba(200,255,0,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(200,255,0,.04) 1px, transparent 1px);
+                background-size: 80px 80px;
+                mask-image: radial-gradient(ellipse 90% 90% at 50% 50%, black, transparent);
             }
-    }
-</style>
 
-<!-- ===================== HERO ===================== -->
-<div class="cs-hero">
-    <video autoplay muted loop playsinline>
-        <source src="@Url.Content("~/Videos/CameraBackGroundIndex.mp4")" type="video/mp4">
-    </video>
-    <div class="cs-hero-content">
-        <p class="cs-hero-sub">Khám phá bộ sưu tập</p>
-        <h1 class="cs-hero-title">Camera Shop</h1>
-        <form class="cs-hero-search" asp-action="Index" method="get">
-            <input name="searchString" value="@ViewBag.CurrentSearch"
-                   placeholder="Tìm máy ảnh, ống kính, phụ kiện..." />
-            <button type="submit"><i class="fas fa-search"></i></button>
-        </form>
-    </div>
-</div>
+            .hero-content {
+                position: relative;
+                z-index: 2;
+                padding: 0 5vw 6rem;
+                max-width: 720px;
+            }
 
-<!-- ===================== CATEGORY CARDS ===================== -->
-<section class="cs-section">
-    <p class="cs-section-label">Danh mục nổi bật</p>
-    <h2 class="cs-section-title">Chọn danh mục</h2>
+            .hero-eyebrow {
+                font-size: .72rem;
+                font-weight: 600;
+                letter-spacing: 5px;
+                text-transform: uppercase;
+                color: var(--accent);
+                margin-bottom: 1rem;
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+            }
 
-    <div class="cat-grid" id="catGrid">
-        @{
-            /* Màu gradient và icon cho từng danh mục */
-            var catColors = new[] {
-                "#1e40af,#0f172a",   // xanh navy
-                "#7c2d12,#0f172a",   // nâu đỏ
-                "#064e3b,#0f172a",   // xanh rừng
-                "#4c1d95,#0f172a",   // tím
-                "#92400e,#0f172a",   // vàng nâu
-                "#0e7490,#0f172a",   // xanh biển
-                };
-            var catIcons = new[] {
-                "fa-camera",
-                "fa-camera-retro",
-                "fa-video",
-                "fa-ruler-combined",
-                "fa-battery-full",
-                "fa-wifi",
-                };
+                .hero-eyebrow::before {
+                    content: '';
+                    display: inline-block;
+                    width: 28px;
+                    height: 2px;
+                    background: var(--accent);
+                }
 
-            /* Gán màu dựa theo DanhMucID để ổn định */
-            var danhMucDescriptions = new Dictionary<string, string>
-                {
-                { "máy ảnh",    "Máy ảnh DSLR, Mirrorless, compact từ các thương hiệu hàng đầu." },
-                { "ống kính",   "Ống kính góc rộng, tele, macro, prime cho mọi nhu cầu sáng tác." },
-                { "chân đế",    "Tripod, monopod, gorillapod giữ vững khung hình của bạn." },
-                { "phụ kiện",   "Túi đựng, pin, thẻ nhớ, bộ lọc và nhiều phụ kiện khác." },
-                { "đèn flash",  "Đèn flash rời, đèn studio chuyên nghiệp, bộ khuếch tán ánh sáng." },
-                { "drone",      "Máy bay không người lái ghi lại góc nhìn trên cao ấn tượng." },
-                };
-        }
+            .hero-title {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: clamp(3.5rem, 10vw, 7.5rem);
+                line-height: .92;
+                letter-spacing: 1px;
+                color: #fff;
+                margin-bottom: 1.5rem;
+            }
 
-        @for (int i = 0; i < danhMucs.Count; i++)
-        {
-            var dm = danhMucs[i];
-            var color = catColors[i % catColors.Length];
-            var icon = catIcons[i % catIcons.Length];
-            var spCount = Model?.Count(s => s.DanhMucID == dm.DanhMucID) ?? 0;
+                .hero-title em {
+                    font-style: normal;
+                    -webkit-text-stroke: 1.5px var(--accent);
+                    color: transparent;
+                }
 
-            /* tìm mô tả theo tên gần đúng */
-            var desc = danhMucDescriptions
-            .FirstOrDefault(kv => dm.TenDanhMuc.ToLower().Contains(kv.Key))
-            .Value ?? "Khám phá các sản phẩm chất lượng trong danh mục này.";
+            .hero-desc {
+                font-size: clamp(.88rem, 1.5vw, 1rem);
+                color: rgba(255,255,255,.55);
+                line-height: 1.7;
+                max-width: 420px;
+                margin-bottom: 2.5rem;
+            }
 
-            /* top 5 sản phẩm của danh mục */
-            var topSps = Model?.Where(s => s.DanhMucID == dm.DanhMucID).Take(5).ToList()
-            ?? new List<SanPham>();
+            .hero-actions {
+                display: flex;
+                gap: 1rem;
+                flex-wrap: wrap;
+            }
 
-            <div class="cat-card" tabindex="0"
-                 data-dm-id="@dm.DanhMucID"
-                 onclick="toggleCatCard(this)"
-                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleCatCard(this);}">
+            .btn-primary-cam {
+                background: var(--accent);
+                color: #000;
+                font-weight: 700;
+                font-size: .88rem;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                padding: .85rem 2rem;
+                border-radius: 4px;
+                border: none;
+                cursor: pointer;
+                transition: all .3s var(--spring);
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+            }
 
-                <!-- Gradient banner -->
-                <div class="cat-card-banner"
-                     style="background: linear-gradient(135deg, @color)">
-                </div>
+                .btn-primary-cam:hover {
+                    transform: translateY(-3px) scale(1.04);
+                    box-shadow: 0 12px 30px rgba(200,255,0,.35);
+                    color: #000;
+                    text-decoration: none;
+                }
 
-                <!-- Floating icon -->
-                <div class="cat-icon-wrap">
-                    <i class="fas @icon"></i>
-                </div>
+            .btn-outline-cam {
+                background: transparent;
+                border: 1.5px solid rgba(255,255,255,.25);
+                color: #fff;
+                font-weight: 600;
+                font-size: .88rem;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                padding: .85rem 2rem;
+                border-radius: 4px;
+                cursor: pointer;
+                transition: all .3s;
+                text-decoration: none;
+                display: inline-flex;
+                align-items: center;
+                gap: .5rem;
+            }
 
-                <!-- Card body -->
-                <div class="cat-card-body">
-                    <div class="cat-card-name">@dm.TenDanhMuc</div>
-                    <div class="cat-card-count">@spCount sản phẩm</div>
-                </div>
+                .btn-outline-cam:hover {
+                    border-color: var(--accent);
+                    color: var(--accent);
+                    text-decoration: none;
+                }
 
-                <!-- Expanded details -->
-                <div class="cat-details">
-                    <p>@desc</p>
-                    @if (topSps.Any())
-                    {
-                        <div class="cat-product-list">
-                            @foreach (var sp in topSps)
-                            {
-                                <a href="@Url.Action("Details", "Home", new { id = sp.SanPhamID })"
-                                   class="cat-product-chip"
-                                   onclick="event.stopPropagation()">
-                                    @sp.TenSanPham
-                                </a>
-                            }
-                        </div>
+            /* Hero stats */
+            .hero-stats {
+                position: absolute;
+                right: 5vw;
+                bottom: 6rem;
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                gap: 1.8rem;
+            }
+
+            .stat-item {
+                text-align: right;
+            }
+
+            .stat-num {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: 2.8rem;
+                color: var(--accent);
+                line-height: 1;
+                letter-spacing: 1px;
+            }
+
+            .stat-label {
+                font-size: .7rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 2px;
+            }
+
+            /* Scroll cue */
+            .scroll-cue {
+                position: absolute;
+                bottom: 2rem;
+                left: 50%;
+                transform: translateX(-50%);
+                z-index: 2;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: .4rem;
+                color: var(--muted);
+                font-size: .65rem;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                animation: bobDown 2s ease-in-out infinite;
+            }
+
+            .scroll-cue-line {
+                width: 1px;
+                height: 36px;
+                background: linear-gradient(to bottom, transparent, var(--accent));
+                animation: growLine 2s ease-in-out infinite;
+            }
+
+            @@keyframes bobDown {
+                0%, 100% {
+                    transform: translateX(-50%) translateY(0)
+                }
+
+                50% {
+                    transform: translateX(-50%) translateY(6px)
+                }
+            }
+
+            @@keyframes growLine {
+                0%, 100% {
+                    height: 20px;
+                    opacity: .4
+                }
+
+                50% {
+                    height: 36px;
+                    opacity: 1
+                }
+            }
+
+            /* ── BRAND TICKER ───────────────────────────────────────── */
+            .brand-bar {
+                background: rgba(200,255,0,.06);
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+                padding: 1rem 0;
+                overflow: hidden;
+                position: relative;
+            }
+
+            .brand-track {
+                display: flex;
+                gap: 4rem;
+                width: max-content;
+                animation: ticker 20s linear infinite;
+            }
+
+            .brand-bar:hover .brand-track {
+                animation-play-state: paused;
+            }
+
+            .brand-item {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: 1.4rem;
+                letter-spacing: 3px;
+                color: var(--muted);
+                white-space: nowrap;
+                transition: color .2s;
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+            }
+
+                .brand-item::before {
+                    content: '✦';
+                    font-size: .6rem;
+                    color: var(--accent);
+                }
+            /* ⬆ THAY TEXT BẰNG ẢNH: thay <span>Canon</span> bằng <img src="~/images/logo-canon.png" height="24"> */
+            @@keyframes ticker {
+                from {
+                    transform: translateX(0)
+                }
+
+                to {
+                    transform: translateX(-50%)
+                }
+            }
+
+            /* ── SECTION COMMONS ────────────────────────────────────── */
+            .sec {
+                padding: 6rem 5vw;
+            }
+
+            .sec-label {
+                font-size: .68rem;
+                font-weight: 700;
+                letter-spacing: 5px;
+                text-transform: uppercase;
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                gap: .5rem;
+                margin-bottom: .6rem;
+            }
+
+                .sec-label::after {
+                    content: '';
+                    flex: 1;
+                    height: 1px;
+                    background: var(--border);
+                    max-width: 80px;
+                }
+
+            .sec-title {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: clamp(2.2rem, 5vw, 3.5rem);
+                letter-spacing: 1.5px;
+                line-height: 1;
+                color: #fff;
+                margin-bottom: 1rem;
+            }
+
+            .sec-sub {
+                font-size: .92rem;
+                color: var(--muted);
+                max-width: 480px;
+                line-height: 1.7;
+            }
+
+            /* ── DANH MỤC CARDS (Jujutsu style) ────────────────────── */
+            .cat-section {
+                padding: 5rem 5vw 3rem;
+            }
+
+            .cat-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+                margin-top: 3rem;
+            }
+
+            .cat-card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                overflow: hidden;
+                height: 240px;
+                position: relative;
+                cursor: pointer;
+                outline: none;
+                transition: border-color .3s, transform .4s var(--spring), box-shadow .4s;
+            }
+
+                .cat-card:hover {
+                    border-color: rgba(200,255,0,.3);
+                    transform: translateY(-8px);
+                    box-shadow: 0 20px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(200,255,0,.1);
+                }
+
+            .cat-bg {
+                position: absolute;
+                inset: 0;
+                transition: transform .5s ease;
+            }
+
+            .cat-card:hover .cat-bg {
+                transform: scale(1.05);
+            }
+            /* ⬆ THÊM ẢNH NỀN DANH MỤC:
+               Thêm style="background-image:url('~/images/cat-camera.jpg');background-size:cover"
+               vào div.cat-bg tương ứng */
+
+            .cat-overlay {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(to top, rgba(5,6,12,.9) 30%, transparent 100%);
+            }
+
+            .cat-icon {
+                position: absolute;
+                top: 1.2rem;
+                right: 1.4rem;
+                font-size: 3rem;
+                color: rgba(255,255,255,.15);
+                transition: color .3s, transform .3s;
+            }
+
+            .cat-card:hover .cat-icon {
+                color: var(--accent);
+                transform: scale(1.1) rotate(-5deg);
+            }
+
+            .cat-body {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 1.4rem;
+            }
+
+            .cat-name {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: 1.6rem;
+                letter-spacing: 1px;
+                color: #fff;
+                margin-bottom: .2rem;
+            }
+
+            .cat-count {
+                font-size: .72rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 1.5px;
+            }
+
+            .cat-arrow {
+                position: absolute;
+                right: 1.4rem;
+                bottom: 1.4rem;
+                width: 36px;
+                height: 36px;
+                border-radius: 50%;
+                background: var(--accent);
+                color: #000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .9rem;
+                opacity: 0;
+                transition: opacity .3s, transform .3s var(--spring);
+                transform: scale(.6);
+            }
+
+            .cat-card:hover .cat-arrow {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            /* ── ABOUT / CLIP EXPAND ────────────────────────────────── */
+            .about-sec {
+                padding: 5rem 5vw;
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 5rem;
+                align-items: center;
+            }
+
+            @@media(max-width:900px) {
+                .about-sec {
+                    grid-template-columns: 1fr;
+                    gap: 3rem;
+                }
+            }
+
+            .about-text .sec-title {
+                font-size: clamp(2rem, 4vw, 3rem);
+            }
+
+            .about-features {
+                display: flex;
+                flex-direction: column;
+                gap: 1.2rem;
+                margin-top: 2rem;
+            }
+
+            .about-feat {
+                display: flex;
+                gap: 1rem;
+                align-items: flex-start;
+                padding: 1rem;
+                border-radius: 10px;
+                border: 1px solid var(--border);
+                transition: border-color .3s, background .3s;
+            }
+
+                .about-feat:hover {
+                    border-color: rgba(200,255,0,.25);
+                    background: rgba(200,255,0,.04);
+                }
+
+            .about-feat-icon {
+                width: 40px;
+                height: 40px;
+                border-radius: 8px;
+                background: rgba(200,255,0,.1);
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1rem;
+                flex-shrink: 0;
+            }
+
+            .about-feat-title {
+                font-weight: 700;
+                font-size: .9rem;
+                color: #fff;
+                margin-bottom: .25rem;
+            }
+
+            .about-feat-desc {
+                font-size: .8rem;
+                color: var(--muted);
+                line-height: 1.5;
+            }
+
+            /* Ảnh bên phải – mask expand khi scroll */
+            .about-img-wrap {
+                position: relative;
+                border-radius: 16px;
+                overflow: hidden;
+                height: 480px;
+                /* ⬆ ĐẶT ẢNH VÀO ĐÂY: thêm <img src="~/images/about.jpg" class="about-photo"> */
+            }
+
+            .about-img-placeholder {
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #0d1020 0%, #1a1f3a 100%);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                gap: 1rem;
+                color: var(--muted);
+            }
+
+                .about-img-placeholder i {
+                    font-size: 5rem;
+                    color: rgba(200,255,0,.15);
+                }
+
+                .about-img-placeholder p {
+                    font-size: .8rem;
+                    letter-spacing: 2px;
+                    text-transform: uppercase;
+                }
+
+            .about-img-mask {
+                position: absolute;
+                inset: 0;
+                border-radius: inherit;
+                overflow: hidden;
+            }
+
+            .about-photo {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .about-badge {
+                position: absolute;
+                bottom: 1.5rem;
+                left: 1.5rem;
+                background: var(--accent);
+                color: #000;
+                padding: .6rem 1.2rem;
+                border-radius: 6px;
+                font-weight: 700;
+                font-size: .82rem;
+                letter-spacing: 1px;
+            }
+
+            /* ── PRODUCT TOOLBAR + GRID ─────────────────────────────── */
+            .prod-section {
+                padding: 2rem 5vw 5rem;
+            }
+
+            .prod-toolbar {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 1rem;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 2.5rem;
+            }
+
+            .prod-title {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: 1.8rem;
+                letter-spacing: 1px;
+                color: #fff;
+                display: flex;
+                align-items: center;
+                gap: .6rem;
+            }
+
+                .prod-title::before {
+                    content: '';
+                    width: 4px;
+                    height: 1.6rem;
+                    background: var(--accent);
+                    border-radius: 2px;
+                }
+
+            .sort-pills {
+                display: flex;
+                gap: .4rem;
+                flex-wrap: wrap;
+            }
+
+            .sort-pill {
+                background: rgba(255,255,255,.05);
+                border: 1px solid var(--border);
+                color: var(--muted);
+                padding: .35rem .9rem;
+                border-radius: 20px;
+                font-size: .75rem;
+                cursor: pointer;
+                transition: all .2s;
+                text-decoration: none;
+                font-family: 'Space Grotesk', sans-serif;
+            }
+
+                .sort-pill:hover, .sort-pill.active {
+                    background: var(--accent);
+                    border-color: var(--accent);
+                    color: #000;
+                    text-decoration: none;
+                }
+
+            /* ── PRODUCT GRID (style 3D card hover) ──────────────────── */
+            .prod-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 2rem;
+            }
+
+            /* CARD WRAPPER */
+            .prod-card {
+                position: relative;
+                border-radius: 20px;
+                cursor: pointer;
+                overflow: visible;
+                /* perspective cho tilt 3D */
+                transform-style: preserve-3d;
+                perspective: 800px;
+                will-change: transform;
+                transition: box-shadow .4s ease;
+                background: var(--surface);
+                border: 1px solid var(--border);
+            }
+
+                .prod-card:hover {
+                    box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(200,255,0,.12);
+                }
+
+            /* OVERFLOW – chứa ảnh sản phẩm, giống .overflow trong code mẫu */
+            .prod-overflow {
+                position: relative;
+                width: 100%;
+                height: 220px;
+                overflow: hidden;
+            }
+
+            .prod-info {
+                position: relative;
+                z-index: 1;
+            }
+                /* Ảnh sản phẩm */
+                .prod-overflow img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                position: relative;
+                z-index: 2;
+                transform: perspective(800px) rotateX(10deg) rotateY(-10deg) translateY(-30px);
+                transition: .6s cubic-bezier(.22,1,.36,1);
+                will-change: transform;
+                backface-visibility: hidden;
+               }
+
+            .prod-card:hover .prod-overflow img {
+                    transform: perspective(800px) rotateX(0deg) rotateY(0deg) scale(1.05);
+            }
+
+            .prod-card:nth-child(even) .prod-overflow img {
+                transform: perspective(800px) rotateX(10deg) rotateY(10deg);
+            }
+            /* Placeholder không có ảnh */
+            .prod-img-placeholder {
+                width: 100%;
+                height: 100%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: linear-gradient(135deg, rgba(13,16,32,.9), rgba(5,6,12,1));
+            }
+
+            .prod-img-placeholder-icon {
+                font-size: 3.5rem;
+                color: rgba(200,255,0,.1);
+            }
+
+            /* GLASS layer – lớp kính mờ đè lên ảnh */
+            .prod-glass {
+                position: absolute;
+                inset: 0;
+                z-index: 2;
+                pointer-events: none;
+                border-radius: inherit;
+                /* gradient blur như code mẫu */
+                overflow: hidden;
+            }
+
+                .prod-glass::before {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    height: 55%;
+                    background: linear-gradient(to top, rgba(5,6,12,.92) 0%, rgba(5,6,12,.6) 40%, transparent 100%);
+                    backdrop-filter: blur(0px);
+                }
+
+            /* gradient-blur dọc theo dưới card (giống .gradient-blur mẫu) */
+            .prod-gradient-blur {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 52%;
+                z-index: 1;
+                pointer-events: none;
+                display: flex;
+                flex-direction: column;
+            }
+
+                .prod-gradient-blur > div {
+                    flex: 1;
+                }
+
+                    .prod-gradient-blur > div:nth-child(1) {
+                        backdrop-filter: blur(0px);
                     }
-                    <a href="@Url.Action("Index", "Home", new { danhMucId = dm.DanhMucID })"
-                       class="cat-view-all" onclick="event.stopPropagation()">
-                        <i class="fas fa-arrow-right"></i> Xem tất cả @dm.TenDanhMuc
-                    </a>
+
+                    .prod-gradient-blur > div:nth-child(2) {
+                        backdrop-filter: blur(.5px);
+                    }
+
+                    .prod-gradient-blur > div:nth-child(3) {
+                        backdrop-filter: blur(1px);
+                    }
+
+                    .prod-gradient-blur > div:nth-child(4) {
+                        backdrop-filter: blur(2px);
+                    }
+
+                    .prod-gradient-blur > div:nth-child(5) {
+                        backdrop-filter: blur(3.5px);
+                    }
+
+                    .prod-gradient-blur > div:nth-child(6) {
+                        backdrop-filter: blur(5px);
+                    }
+
+            /* BADGE */
+            .prod-badge {
+                position: absolute;
+                top: 12px;
+                right: 12px;
+                z-index: 5;
+                background: var(--accent);
+                color: #000;
+                font-size: .62rem;
+                font-weight: 700;
+                letter-spacing: .5px;
+                padding: .24rem .65rem;
+                border-radius: 4px;
+            }
+
+                .prod-badge.out {
+                    background: rgba(80,90,110,.92);
+                    color: rgba(255,255,255,.7);
+                }
+
+                .prod-badge.hot {
+                    background: var(--accent2);
+                    color: #fff;
+                }
+
+            /* CONTENT – text info ở dưới */
+            .prod-body {
+                position: relative;
+                z-index: 6;
+                padding: 1.1rem 1.3rem 1.4rem;
+                background: var(--surface);
+            }
+
+            .prod-cat {
+                font-size: .62rem;
+                font-weight: 700;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: var(--accent);
+                margin-bottom: .3rem;
+            }
+
+            .prod-name {
+                font-weight: 600;
+                font-size: .95rem;
+                color: #fff;
+                line-height: 1.35;
+                margin-bottom: .5rem;
+                display: -webkit-box;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }
+
+            .prod-price {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: 1.6rem;
+                letter-spacing: .5px;
+                color: var(--accent);
+                margin-bottom: .3rem;
+                line-height: 1;
+            }
+
+            .prod-stock {
+                font-size: .72rem;
+                margin-bottom: .9rem;
+                display: flex;
+                align-items: center;
+                gap: .3rem;
+            }
+
+                .prod-stock.ok {
+                    color: #4ade80;
+                }
+
+                .prod-stock.low {
+                    color: #fbbf24;
+                }
+
+                .prod-stock.out {
+                    color: #f87171;
+                }
+
+            /* COLOR CHIPS overlay trên ảnh – góc dưới phải (giống .options trong code mẫu) */
+            .prod-colors-overlay {
+                position: absolute;
+                bottom: 10px;
+                right: 10px;
+                z-index: 10;
+                display: flex;
+                gap: .3rem;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                max-width: 90%;
+                pointer-events: auto;
+            }
+            /* chip chữ tên màu */
+            .prod-color-chip {
+                position: relative;
+                padding: .22rem .65rem;
+                border-radius: 4px;
+                font-size: .68rem;
+                font-weight: 700;
+                letter-spacing: .5px;
+                font-family: 'Space Grotesk', sans-serif;
+                cursor: pointer;
+                border: none;
+                outline: none;
+                transition: transform .18s var(--spring), box-shadow .18s ease, border-color .15s;
+                /* màu text tự động đảo ngược dựa vào màu nền (JS set) */
+                --chip-bg: #444;
+                background: var(--chip-bg);
+                color: rgba(255,255,255,.85);
+                /* viền nhẹ */
+                box-shadow: inset 0 0 0 1px rgba(255,255,255,.15), 0 2px 6px rgba(0,0,0,.35);
+            }
+
+                .prod-color-chip:hover:not(:disabled) {
+                    transform: translateY(-2px) scale(1.06);
+                    box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 6px 16px rgba(0,0,0,.4);
+                }
+
+                .prod-color-chip.active {
+                    box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px var(--accent), 0 6px 18px rgba(0,0,0,.45);
+                    transform: translateY(-2px) scale(1.08);
+                }
+
+                .prod-color-chip:disabled {
+                    opacity: .35;
+                    cursor: not-allowed;
+                    text-decoration: line-through;
+                }
+                /* tiny dot màu bên trái chữ */
+                .prod-color-chip::before {
+                    content: '';
+                    display: inline-block;
+                    width: 7px;
+                    height: 7px;
+                    border-radius: 50%;
+                    background: rgba(255,255,255,.55);
+                    margin-right: .35rem;
+                    vertical-align: middle;
+                    box-shadow: 0 0 0 1px rgba(0,0,0,.2);
+                }
+                /* Khi có ảnh riêng → hiện icon camera nhỏ */
+                .prod-color-chip[data-has-img="1"]::after {
+                    content: '📷';
+                    font-size: .55rem;
+                    margin-left: .3rem;
+                    opacity: .75;
+                    vertical-align: middle;
+                }
+
+            /* ACTIONS */
+            .prod-actions {
+                display: flex;
+                gap: .5rem;
+            }
+
+            .prod-btn-detail {
+                flex: 1;
+                background: rgba(255,255,255,.05);
+                border: 1px solid var(--border);
+                color: var(--muted);
+                padding: .5rem;
+                border-radius: 8px;
+                font-size: .74rem;
+                font-family: 'Space Grotesk', sans-serif;
+                cursor: pointer;
+                transition: all .2s;
+                text-align: center;
+                text-decoration: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+            }
+
+                .prod-btn-detail:hover {
+                    border-color: rgba(255,255,255,.3);
+                    color: #fff;
+                    text-decoration: none;
+                    background: rgba(255,255,255,.08);
+                }
+
+            .prod-btn-cart {
+                flex: 1;
+                background: var(--accent);
+                border: none;
+                color: #000;
+                padding: .5rem;
+                border-radius: 8px;
+                font-size: .74rem;
+                font-weight: 700;
+                font-family: 'Space Grotesk', sans-serif;
+                cursor: pointer;
+                transition: all .2s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+            }
+
+                .prod-btn-cart:hover {
+                    background: #d4ff00;
+                    transform: translateY(-2px);
+                }
+
+                .prod-btn-cart:disabled {
+                    background: rgba(100,116,139,.4);
+                    cursor: not-allowed;
+                    transform: none;
+                }
+
+            .empty-state {
+                grid-column: 1/-1;
+                text-align: center;
+                padding: 5rem 0;
+                color: var(--muted);
+            }
+
+                .empty-state i {
+                    font-size: 3rem;
+                    margin-bottom: 1rem;
+                    display: block;
+                    color: rgba(200,255,0,.15);
+                }
+
+            /* ── STORY / FEATURED ───────────────────────────────────── */
+            .story-sec {
+                position: relative;
+                overflow: hidden;
+                padding: 6rem 5vw;
+                background: linear-gradient(135deg, rgba(200,255,0,.04) 0%, transparent 50%);
+                border-top: 1px solid var(--border);
+                border-bottom: 1px solid var(--border);
+            }
+
+            .story-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4rem;
+                align-items: center;
+            }
+
+            @@media(max-width:900px) {
+                .story-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            .story-frame {
+                border-radius: 20px;
+                overflow: hidden;
+                height: 420px;
+                position: relative;
+                border: 1px solid var(--border);
+                /* ⬆ ĐẶT ẢNH VÀO ĐÂY:
+                   Thêm <img src="~/images/featured-camera.jpg" class="story-photo"> bên trong */
+            }
+
+            .story-frame-bg {
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #0d1020, #1a1f3a);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex-direction: column;
+                gap: 1rem;
+                color: var(--muted);
+            }
+
+                .story-frame-bg i {
+                    font-size: 6rem;
+                    color: rgba(200,255,0,.1);
+                }
+
+            .story-photo {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .story-tag {
+                display: inline-flex;
+                align-items: center;
+                gap: .4rem;
+                background: rgba(200,255,0,.1);
+                border: 1px solid rgba(200,255,0,.2);
+                color: var(--accent);
+                padding: .3rem .8rem;
+                border-radius: 4px;
+                font-size: .7rem;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                text-transform: uppercase;
+                margin-bottom: 1.2rem;
+            }
+
+            .story-title {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: clamp(2.5rem, 5vw, 4rem);
+                line-height: .95;
+                letter-spacing: 1px;
+                color: #fff;
+                margin-bottom: 1.2rem;
+            }
+
+            .story-desc {
+                font-size: .92rem;
+                color: var(--muted);
+                line-height: 1.7;
+                margin-bottom: 2rem;
+            }
+
+            /* ── FEATURES BAR ───────────────────────────────────────── */
+            .feat-bar {
+                padding: 3rem 5vw;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+                gap: 1rem;
+            }
+
+            .feat-item {
+                display: flex;
+                gap: 1rem;
+                align-items: center;
+                padding: 1.2rem 1.4rem;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                background: rgba(200,255,0,.025);
+                transition: border-color .3s, transform .3s var(--spring), background .3s;
+            }
+
+                .feat-item:hover {
+                    border-color: rgba(200,255,0,.2);
+                    transform: translateY(-4px);
+                    background: rgba(200,255,0,.06);
+                }
+
+            .feat-icon {
+                width: 44px;
+                height: 44px;
+                border-radius: 10px;
+                background: rgba(200,255,0,.1);
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.2rem;
+                flex-shrink: 0;
+            }
+
+            .feat-title {
+                font-weight: 700;
+                font-size: .88rem;
+                color: #fff;
+                margin-bottom: .15rem;
+            }
+
+            .feat-desc {
+                font-size: .75rem;
+                color: var(--muted);
+            }
+
+            /* ── CTA SECTION ────────────────────────────────────────── */
+            .cta-sec {
+                padding: 5rem 5vw;
+                text-align: center;
+                background: linear-gradient(135deg, rgba(200,255,0,.06) 0%, transparent 100%);
+                border-top: 1px solid var(--border);
+            }
+
+            .cta-title {
+                font-family: 'Bebas Neue', sans-serif;
+                font-size: clamp(3rem, 7vw, 5.5rem);
+                letter-spacing: 2px;
+                color: #fff;
+                line-height: .95;
+                margin-bottom: 1.5rem;
+            }
+
+                .cta-title em {
+                    font-style: normal;
+                    color: var(--accent);
+                }
+
+            .cta-desc {
+                font-size: 1rem;
+                color: var(--muted);
+                margin-bottom: 2.5rem;
+            }
+
+            /* ── CHATBOT ────────────────────────────────────────────── */
+            #chatbot-widget {
+                position: fixed;
+                bottom: 28px;
+                right: 28px;
+                z-index: 1000;
+            }
+
+            .chatbot-toggle {
+                width: 58px;
+                height: 58px;
+                border-radius: 50%;
+                background: var(--accent);
+                border: none;
+                color: #000;
+                font-size: 1.4rem;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 8px 24px rgba(200,255,0,.4);
+                transition: transform .3s var(--spring), box-shadow .3s;
+                position: relative;
+            }
+
+                .chatbot-toggle:hover {
+                    transform: scale(1.1);
+                    box-shadow: 0 12px 32px rgba(200,255,0,.55);
+                }
+
+            .chatbot-badge {
+                position: absolute;
+                top: -4px;
+                right: -4px;
+                background: var(--accent2);
+                color: #fff;
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                font-size: .68rem;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .chatbot-container {
+                position: absolute;
+                bottom: 70px;
+                right: 0;
+                width: 340px;
+                background: rgba(10,14,28,.97);
+                backdrop-filter: blur(20px);
+                border: 1px solid var(--border);
+                border-radius: 18px;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+                box-shadow: 0 24px 60px rgba(0,0,0,.5);
+            }
+
+            .chatbot-header {
+                background: rgba(200,255,0,.08);
+                border-bottom: 1px solid var(--border);
+                padding: .9rem 1.1rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .chatbot-header-info {
+                display: flex;
+                align-items: center;
+                gap: .7rem;
+                color: #fff;
+            }
+
+                .chatbot-header-info i {
+                    font-size: 1.1rem;
+                    color: var(--accent);
+                }
+
+                .chatbot-header-info strong {
+                    font-size: .88rem;
+                }
+
+            .chatbot-close-btn {
+                background: transparent;
+                border: none;
+                color: var(--muted);
+                font-size: 1rem;
+                cursor: pointer;
+                transition: color .2s;
+            }
+
+                .chatbot-close-btn:hover {
+                    color: #fff;
+                }
+
+            .chatbot-messages {
+                flex: 1;
+                padding: 1rem;
+                overflow-y: auto;
+                max-height: 320px;
+                display: flex;
+                flex-direction: column;
+                gap: .8rem;
+            }
+
+            .chatbot-message {
+                display: flex;
+                gap: .5rem;
+                align-items: flex-start;
+            }
+
+            .user-message {
+                flex-direction: row-reverse;
+            }
+
+            .message-avatar {
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                flex-shrink: 0;
+                background: rgba(200,255,0,.15);
+                color: var(--accent);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .75rem;
+            }
+
+            .user-message .message-avatar {
+                background: rgba(255,255,255,.1);
+                color: var(--text);
+            }
+
+            .message-content {
+                background: rgba(255,255,255,.05);
+                border: 1px solid var(--border);
+                border-radius: 12px;
+                padding: .55rem .85rem;
+                font-size: .82rem;
+                color: var(--text);
+                line-height: 1.5;
+                max-width: 80%;
+            }
+
+            .user-message .message-content {
+                background: rgba(200,255,0,.1);
+                border-color: rgba(200,255,0,.2);
+                color: #fff;
+            }
+
+            .quick-replies {
+                display: flex;
+                flex-wrap: wrap;
+                gap: .4rem;
+                margin-top: .5rem;
+            }
+
+            .quick-reply {
+                background: rgba(200,255,0,.1);
+                border: 1px solid rgba(200,255,0,.25);
+                color: var(--accent);
+                padding: .28rem .65rem;
+                border-radius: 14px;
+                font-size: .73rem;
+                cursor: pointer;
+                transition: all .2s;
+                font-family: 'Space Grotesk', sans-serif;
+            }
+
+                .quick-reply:hover {
+                    background: rgba(200,255,0,.2);
+                    color: #fff;
+                }
+
+            .typing-indicator {
+                display: flex;
+                gap: 4px;
+                align-items: center;
+            }
+
+            .typing-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: var(--muted);
+                animation: typingDot 1.2s infinite;
+            }
+
+                .typing-dot:nth-child(2) {
+                    animation-delay: .2s
+                }
+
+                .typing-dot:nth-child(3) {
+                    animation-delay: .4s
+                }
+
+            @@keyframes typingDot {
+                0%, 60%, 100% {
+                    transform: translateY(0);
+                    opacity: .5
+                }
+
+                30% {
+                    transform: translateY(-5px);
+                    opacity: 1
+                }
+            }
+
+            .chatbot-input-area {
+                padding: .8rem;
+                border-top: 1px solid var(--border);
+                display: flex;
+                gap: .5rem;
+            }
+
+            .chatbot-input {
+                flex: 1;
+                background: rgba(255,255,255,.05);
+                border: 1px solid var(--border);
+                border-radius: 20px;
+                color: #fff;
+                padding: .48rem .9rem;
+                font-family: 'Space Grotesk', sans-serif;
+                font-size: .82rem;
+                outline: none;
+            }
+
+                .chatbot-input:focus {
+                    border-color: rgba(200,255,0,.35);
+                }
+
+                .chatbot-input::placeholder {
+                    color: var(--muted);
+                }
+
+            .chatbot-send-btn {
+                width: 34px;
+                height: 34px;
+                border-radius: 50%;
+                background: var(--accent);
+                border: none;
+                color: #000;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: .8rem;
+                transition: background .2s;
+            }
+
+                .chatbot-send-btn:hover {
+                    background: #d4ff00;
+                }
+
+            /* ── TOAST ──────────────────────────────────────────────── */
+            @@keyframes toastIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(16px)
+                }
+
+                to {
+                    opacity: 1;
+                    transform: none
+                }
+            }
+
+            /* ── RESPONSIVE ─────────────────────────────────────────── */
+            @@media(max-width:768px) {
+                .hero-stats {
+                    display: none;
+                }
+
+                .hero-content {
+                    padding: 0 1.5rem 5rem;
+                }
+
+                .sec {
+                    padding: 4rem 1.5rem;
+                }
+
+                .cat-section, .prod-section, .about-sec, .story-sec,
+                .feat-bar, .cta-sec {
+                    padding-left: 1.5rem;
+                    padding-right: 1.5rem;
+                }
+
+                .prod-toolbar {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+            }
+        </style>
+
+        <div class="page-wrap">
+
+            {{!-- ═══ GSAP + ScrollTrigger từ CDN ═══ --}}
+            @* GSAP được load ở cuối trang qua @section Scripts *@
+
+            <!-- ════════════════ HERO ════════════════ -->
+            <section class="hero" id="home">
+                {{!-- VIDEO NỀN: bỏ comment và thêm source vào đây --}}
+                @*
+    <video class="hero-video" id="hero-video" autoplay muted loop playsinline
+           poster="~/images/hero-poster.jpg">
+        <source src="~/Videos/hero-bg.mp4" type="video/mp4">
+    </video>
+    *@
+                <div class="hero-grid"></div>
+
+                <div class="hero-content">
+                    <div class="hero-eyebrow">Chính Hãng · Uy Tín · Chất Lượng</div>
+                    <h1 class="hero-title" id="hero-title">
+                        CAPTURE<br>
+                        EVERY<br>
+                        <em>MOMENT</em>
+                    </h1>
+                    <p class="hero-desc">
+                        Máy ảnh, ống kính, phụ kiện chính hãng từ Canon, Sony, Nikon và hơn 20 thương hiệu hàng đầu thế giới.
+                    </p>
+                    <div class="hero-actions">
+                        <a asp-controller="Home" asp-action="Index" class="btn-primary-cam">
+                            <i class="fas fa-camera"></i> Khám phá ngay
+                        </a>
+                        <a href="#products" class="btn-outline-cam">
+                            <i class="fas fa-list"></i> Xem sản phẩm
+                        </a>
+                    </div>
                 </div>
 
-                <!-- Close button (only visible when expanded) -->
-                <button class="cat-close" onclick="event.stopPropagation(); toggleCatCard(this.closest('.cat-card'))"
-                        aria-label="Đóng">
-                    &times;
-                </button>
+                <!-- Thống kê nhanh bên phải -->
+                <div class="hero-stats" id="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-num" data-count="500">500+</div>
+                        <div class="stat-label">Sản phẩm</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" data-count="20">20+</div>
+                        <div class="stat-label">Thương hiệu</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-num" data-count="10000">10K+</div>
+                        <div class="stat-label">Khách hàng</div>
+                    </div>
+                </div>
+
+                <div class="scroll-cue">
+                    <div class="scroll-cue-line"></div>
+                    <span>Cuộn xuống</span>
+                </div>
+            </section>
+
+            <!-- ════════════════ BRAND TICKER ════════════════ -->
+            <div class="brand-bar" aria-hidden="true">
+                <div class="brand-track">
+                    @* THAY BẰNG ẢNH LOGO: <img src="~/images/logo-canon.png" height="22" alt="Canon"> *@
+                    <span class="brand-item">Canon</span>
+                    <span class="brand-item">Sony</span>
+                    <span class="brand-item">Nikon</span>
+                    <span class="brand-item">Fujifilm</span>
+                    <span class="brand-item">Leica</span>
+                    <span class="brand-item">Olympus</span>
+                    <span class="brand-item">Panasonic</span>
+                    <span class="brand-item">Sigma</span>
+                    <span class="brand-item">Tamron</span>
+                    <span class="brand-item">DJI</span>
+                    {{!-- Lặp lại để tạo loop --}}
+                    <span class="brand-item">Canon</span>
+                    <span class="brand-item">Sony</span>
+                    <span class="brand-item">Nikon</span>
+                    <span class="brand-item">Fujifilm</span>
+                    <span class="brand-item">Leica</span>
+                    <span class="brand-item">Olympus</span>
+                    <span class="brand-item">Panasonic</span>
+                    <span class="brand-item">Sigma</span>
+                    <span class="brand-item">Tamron</span>
+                    <span class="brand-item">DJI</span>
+                </div>
             </div>
+
+            <!-- ════════════════ DANH MỤC ════════════════ -->
+    <section class="cat-section" id="categories">
+        <div data-reveal>
+            <div class="sec-label">Danh mục</div>
+            <h2 class="sec-title">Khám Phá Sản Phẩm</h2>
+            <p class="sec-sub">Từ máy ảnh chuyên nghiệp đến phụ kiện tiện ích, tất cả đều có tại đây.</p>
+        </div>
+
+        @{
+            var catIcons = new[] { "fa-camera", "fa-camera-retro", "fa-bolt", "fa-filter", "fa-memory", "fa-compact-disc" };
+            var catGrads = new[] {
+                "linear-gradient(135deg,#0d1535,#1a2a5e)",
+                "linear-gradient(135deg,#1a0d35,#3d1a6b)",
+                "linear-gradient(135deg,#0d2a1a,#1a5e35)",
+                "linear-gradient(135deg,#2a1a0d,#5e3d1a)",
+                "linear-gradient(135deg,#0d2a35,#1a5e6b)",
+                "linear-gradient(135deg,#2a0d1a,#6b1a35)"
+                };
+            int ci = 0;
         }
-    </div>
-</section>
+        <div class="cat-grid" data-stagger>
+            @foreach (var dm in danhMucs)
+            {
+                var spCount = Model.Count(s => s.DanhMucID == dm.DanhMucID);
+                var icon = catIcons[ci % catIcons.Length];
+                ci++;
 
-<!-- ===================== PRODUCTS ===================== -->
-<section class="prod-section">
-    <div class="prod-toolbar">
-        <div class="prod-toolbar-title">
-            @if (ViewBag.CurrentDanhMuc != null)
-            {
-                var activeDm = danhMucs.FirstOrDefault(d => d.DanhMucID == (int)ViewBag.CurrentDanhMuc);
-                <span>@(activeDm?.TenDanhMuc ?? "Sản phẩm")</span>
-            }
-            else
-            {
-                <span>Tất cả sản phẩm</span>
+                <a class="cat-card" tabindex="0"
+                   asp-controller="Home" asp-action="Index" asp-route-danhMucId="@dm.DanhMucID"
+                   title="@dm.TenDanhMuc">
+
+                    @{
+                        string img = "/imgs/Camera.jpg";
+
+                        if (dm.TenDanhMuc == "Máy ảnh dslr")
+                            img = "/imgs/Camera.jpg";
+                        else if (dm.TenDanhMuc == "Ống kính")
+                            img = "/imgs/ongkinh.jpg";
+                        else if (dm.TenDanhMuc == "Máy ảnh Mirrorless")
+                            img = "/imgs/may-anh-mirrorless.jpg";
+                        else if (dm.TenDanhMuc == "Máy ảnh du lịch")
+                            img = "/imgs/Camera-dulich.jpg";
+                        else if (dm.TenDanhMuc == "Chân máy")
+                            img = "/imgs/chanmay.jpg";
+                        else if (dm.TenDanhMuc == "Phụ kiện")
+                            img = "/imgs/phukien.jpg";
+                    }
+
+                    <div class="cat-bg"
+                         style="background:url('@img') center/cover no-repeat">
+                    </div>
+
+                    <div class="cat-overlay"></div>
+                    <div class="cat-icon"><i class="fas @icon"></i></div>
+
+                    <div class="cat-body">
+                        <div class="cat-name">@dm.TenDanhMuc</div>
+                        <div class="cat-count">@spCount sản phẩm</div>
+                    </div>
+
+                    <div class="cat-arrow"><i class="fas fa-arrow-right"></i></div>
+                </a>
             }
         </div>
-        <div class="prod-toolbar-right">
-            <a asp-action="Index"
-               asp-route-danhMucId="@ViewBag.CurrentDanhMuc"
-               asp-route-searchString="@ViewBag.CurrentSearch"
-               asp-route-sortOrder=""
-               class="sort-pill @(string.IsNullOrEmpty(ViewBag.CurrentSort?.ToString()) ? "active" : "")">
-                Mới nhất
-            </a>
-            <a asp-action="Index"
-               asp-route-danhMucId="@ViewBag.CurrentDanhMuc"
-               asp-route-searchString="@ViewBag.CurrentSearch"
-               asp-route-sortOrder="price_asc"
-               class="sort-pill @(ViewBag.CurrentSort == "price_asc" ? "active" : "")">
-                Giá ↑
-            </a>
-            <a asp-action="Index"
-               asp-route-danhMucId="@ViewBag.CurrentDanhMuc"
-               asp-route-searchString="@ViewBag.CurrentSearch"
-               asp-route-sortOrder="price_desc"
-               class="sort-pill @(ViewBag.CurrentSort == "price_desc" ? "active" : "")">
-                Giá ↓
-            </a>
-            <a asp-action="Index"
-               asp-route-danhMucId="@ViewBag.CurrentDanhMuc"
-               asp-route-searchString="@ViewBag.CurrentSearch"
-               asp-route-sortOrder="name_asc"
-               class="sort-pill @(ViewBag.CurrentSort == "name_asc" ? "active" : "")">
-                A → Z
-            </a>
-        </div>
-    </div>
+    </section>
 
-    <div class="prod-grid">
-        @if (Model != null && Model.Any())
-        {
-            int pi = 0;
-            @foreach (var item in Model)
-            {
-                pi++;
-                var delay = (pi * 0.07).ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
-                <div class="prod-card" style="animation-delay:@(delay)s"
-                     onclick="location.href='@Url.Action("Details", new { id = item.SanPhamID })'">
+            <!-- ════════════════ ABOUT ════════════════ -->
+            <section class="about-sec" id="about">
+                <div class="about-text" data-reveal="left">
+                    <div class="sec-label">Về chúng tôi</div>
+                    <h2 class="sec-title">Đam Mê Nhiếp Ảnh<br>Từ Năm 2015</h2>
+                    <p class="sec-sub">
+                        CameraShop là điểm đến tin cậy của hàng nghìn nhiếp ảnh gia
+                        chuyên nghiệp và đam mê tại Việt Nam.
+                    </p>
+                    <div class="about-features">
+                        <div class="about-feat">
+                            <div class="about-feat-icon"><i class="fas fa-certificate"></i></div>
+                            <div>
+                                <div class="about-feat-title">100% Chính Hãng</div>
+                                <div class="about-feat-desc">Tất cả sản phẩm có hóa đơn VAT, tem nhập khẩu rõ ràng</div>
+                            </div>
+                        </div>
+                        <div class="about-feat">
+                            <div class="about-feat-icon"><i class="fas fa-headset"></i></div>
+                            <div>
+                                <div class="about-feat-title">Tư Vấn 24/7</div>
+                                <div class="about-feat-desc">Đội ngũ chuyên gia nhiếp ảnh hỗ trợ tận tình mọi lúc</div>
+                            </div>
+                        </div>
+                        <div class="about-feat">
+                            <div class="about-feat-icon"><i class="fas fa-tools"></i></div>
+                            <div>
+                                <div class="about-feat-title">Bảo Hành Tận Tâm</div>
+                                <div class="about-feat-desc">Trung tâm bảo hành ủy quyền chính hãng ngay tại cửa hàng</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                    <div class="prod-img">
-                        @if (item.HinhAnh != null && item.HinhAnh.Length > 0)
+                <div class="about-img-wrap" data-reveal="right">
+                    {{!--
+                    THÊM ẢNH GIỚI THIỆU VÀO ĐÂY:
+                    <div class="about-img-mask">
+                        <img src="~/images/about-store.jpg" class="about-photo" alt="CameraShop Store">
+                    </div>
+                    <div class="about-badge">⭐ Top 1 Camera Store HN</div>
+                    --}}
+                    <div class="about-img-placeholder">
+                        @* ĐẶT ẢNH VÀO ĐÂY: xem comment bên trên *@
+                        <i class="fas fa-store"></i>
+                        <p>Thêm ảnh cửa hàng vào đây</p>
+                    </div>
+                    <div class="about-badge">⭐ Uy tín #1 Hà Nội</div>
+                </div>
+            </section>
+
+            <!-- ════════════════ FEATURED / STORY ════════════════ -->
+            <section class="story-sec" id="featured">
+                <div class="story-grid">
+                    <div class="story-frame" data-reveal="left">
+                        {{!--
+                        THÊM ẢNH SẢN PHẨM NỔI BẬT VÀO ĐÂY:
+                        <img src="~/images/featured-camera.jpg" class="story-photo" alt="Featured">
+                        Gợi ý: ảnh chụp máy ảnh full-frame Sony A7 hoặc Canon EOS
+                        --}}
+                        <div class="story-frame-bg">
+                            @* ĐẶT ẢNH VÀO ĐÂY: xem comment bên trên *@
+                            <i class="fas fa-camera"></i>
+                            <p style="font-size:.7rem;letter-spacing:2px;text-transform:uppercase;">Thêm ảnh sản phẩm nổi bật</p>
+                        </div>
+                    </div>
+
+                    <div data-reveal="right">
+                        <div class="story-tag"><i class="fas fa-star"></i> Nổi Bật Tháng Này</div>
+                        <h2 class="story-title">Bộ Sưu Tập<br>Mirrorless 2025</h2>
+                        <p class="story-desc">
+                            Công nghệ cảm biến mới nhất, autofocus AI thông minh và chất lượng video 8K
+                            — những chiếc máy ảnh định nghĩa lại nhiếp ảnh hiện đại.
+                        </p>
+                        <a asp-controller="Home" asp-action="Index" class="btn-primary-cam">
+                            <i class="fas fa-arrow-right"></i> Xem bộ sưu tập
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ════════════════ SẢN PHẨM ════════════════ -->
+            <section class="prod-section" id="products">
+                <div class="prod-toolbar" data-reveal>
+                    <div class="prod-title">
+                        @if (!string.IsNullOrEmpty(ViewBag.CurrentSearch as string))
                         {
-                            <img src="data:image/jpeg;base64,@Convert.ToBase64String(item.HinhAnh)"
-                                 alt="@item.TenSanPham" />
+                            <span>Kết quả: "@ViewBag.CurrentSearch"</span>
+                        }
+                        else if (ViewBag.CurrentDanhMuc != null)
+                        {
+                            var dmName = danhMucs.FirstOrDefault(d => d.DanhMucID == (int)ViewBag.CurrentDanhMuc)?.TenDanhMuc;
+                            <span>@(dmName ?? "Sản phẩm")</span>
                         }
                         else
                         {
-                            <i class="fas fa-camera" style="font-size:3rem;color:#334155;"></i>
-                        }
 
-                        @if (item.TonKho <= 0)
+                            <span>Tất Cả Sản Phẩm</span>
+                        }
+                    </div>
+                    <div class="sort-pills">
+                        <a asp-action="Index" asp-route-sortOrder="" asp-route-danhMucId="@ViewBag.CurrentDanhMuc" asp-route-searchString="@ViewBag.CurrentSearch"
+                           class="sort-pill @(ViewBag.CurrentSort == null ? "active" : "")">Mới nhất</a>
+                        <a asp-action="Index" asp-route-sortOrder="price_asc" asp-route-danhMucId="@ViewBag.CurrentDanhMuc" asp-route-searchString="@ViewBag.CurrentSearch"
+                           class="sort-pill @(ViewBag.CurrentSort == "price_asc" ? "active" : "")">Giá tăng</a>
+                        <a asp-action="Index" asp-route-sortOrder="price_desc" asp-route-danhMucId="@ViewBag.CurrentDanhMuc" asp-route-searchString="@ViewBag.CurrentSearch"
+                           class="sort-pill @(ViewBag.CurrentSort == "price_desc" ? "active" : "")">Giá giảm</a>
+                        <a asp-action="Index" asp-route-sortOrder="name_asc" asp-route-danhMucId="@ViewBag.CurrentDanhMuc" asp-route-searchString="@ViewBag.CurrentSearch"
+                           class="sort-pill @(ViewBag.CurrentSort == "name_asc" ? "active" : "")">A–Z</a>
+                    </div>
+                </div>
+
+                @if (Model != null && Model.Any())
+                {
+                    <div class="prod-grid" data-stagger id="prod-grid">
+                        @foreach (var sp in Model)
                         {
-                            <span class="prod-badge out">Hết hàng</span>
+                            var stClass = sp.TonKho > 10 ? "ok" : sp.TonKho > 0 ? "low" : "out";
+                            var stText = sp.TonKho > 10 ? $"● Còn {sp.TonKho}" : sp.TonKho > 0 ? $"⚠ Còn {sp.TonKho}" : "✕ Hết hàng";
+
+                            @* Lấy danh sách màu từ ChiTietSanPham để hiện color swatches *@
+                            var dsMau = sp.ChiTietSanPham?.MauSacSanPhams?.ToList()
+                            ?? new List<AssigmentC4_TrinhHuuThanh.Models.DataModels.MauSacSanPham>();
+
+                            @* Màu nền accent cho mỗi card dựa vào index (cycling) *@
+                            var cardAccents = new[] { "#c8ff00", "#ff6b00", "#00d4ff", "#b56bff", "#ff3f6b", "#00ffb3" };
+                            var accentIdx = (sp.SanPhamID % cardAccents.Length);
+                            var cardAccent = cardAccents[accentIdx];
+
+                            <div class="prod-card"
+                                 data-sp-id="@sp.SanPhamID"
+                                 onclick="location.href='@Url.Action("Details", "Home", new { id = sp.SanPhamID })'">
+
+                                @* Badge tồn kho *@
+                                @if (sp.TonKho <= 0)
+                                {
+                                    <span class="prod-badge out">Hết hàng</span>
+                                }
+                                else if (sp.TonKho <= 3)
+                                {
+
+                                    <span class="prod-badge hot">🔥 Sắp hết</span>
+                                }
+
+                                @* ── OVERFLOW: ảnh + chips màu overlay (giống .overflow + .options trong code mẫu) *@
+                                <div class="prod-overflow" id="overflow-@sp.SanPhamID">
+                                    @if (sp.HinhAnh != null && sp.HinhAnh.Length > 0)
+                                    {
+                                        <img id="img-@sp.SanPhamID"
+                                             src="data:image/jpeg;base64,@Convert.ToBase64String(sp.HinhAnh)"
+                                             alt="@sp.TenSanPham" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <div class="prod-img-placeholder">
+                                            <i class="fas fa-camera prod-img-placeholder-icon"></i>
+                                        </div>
+                                    }
+
+                                    @* Gradient blur layers *@
+                                    <div class="prod-gradient-blur">
+                                        <div></div><div></div><div></div>
+                                        <div></div><div></div><div></div>
+                                    </div>
+
+                                    @* Glass overlay *@
+                                    <div class="prod-glass"></div>
+
+                                    @* ── COLOR CHIPS nằm ngay trên ảnh – góc dưới phải (giống .options trong code mẫu) *@
+                                    @if (dsMau.Any())
+                                    {
+                                        <div class="prod-colors-overlay" onclick="event.stopPropagation()">
+                                            @{
+                                                var colorMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) {
+                                                                {"đen","#1e1e1e"},{"black","#1e1e1e"},
+                                                                {"trắng","#f0f0f0"},{"white","#f0f0f0"},
+                                                                {"xanh","#3b82f6"},{"blue","#3b82f6"},
+                                                                {"xanh lá","#22c55e"},{"green","#22c55e"},
+                                                                {"đỏ","#ef4444"},{"red","#ef4444"},
+                                                                {"vàng","#facc15"},{"yellow","#facc15"},
+                                                                {"cam","#f97316"},{"orange","#f97316"},
+                                                                {"tím","#a855f7"},{"purple","#a855f7"},
+                                                                {"hồng","#ec4899"},{"pink","#ec4899"},
+                                                                {"bạc","#94a3b8"},{"silver","#94a3b8"},
+                                                                {"vàng đồng","#b45309"},{"gold","#d97706"},
+                                                                {"xám","#6b7280"},{"gray","#6b7280"},{"grey","#6b7280"},
+                                                                {"nâu","#78350f"},{"brown","#92400e"},
+                                                                {"be","#d6b98c"},{"beige","#d6b98c"},
+                                                                {"xanh navy","#1e3a5f"},{"navy","#1e3a5f"},
+                                                                {"xanh ngọc","#06b6d4"},{"teal","#14b8a6"},{"cyan","#06b6d4"},
+                                                                };
+                                                bool firstMau = true;
+                                            }
+                                            @foreach (var mau in dsMau.Take(5))
+                                            {
+                                                var mauLower = mau.TenMau?.Trim().ToLower() ?? "";
+                                                string dotColor = "#555";
+                                                foreach (var kv in colorMap)
+                                                {
+                                                    if (mauLower.Contains(kv.Key.ToLower())) { dotColor = kv.Value; break; }
+                                                }
+                                                if (mauLower.StartsWith("#")) dotColor = mau.TenMau!;
+
+                                                var mauImgSrc = (mau.HinhAnh != null && mau.HinhAnh.Length > 0)
+                                                ? $"data:image/jpeg;base64,{Convert.ToBase64String(mau.HinhAnh)}"
+                                                : null;
+
+                                                <button type="button"
+                                                        class="prod-color-chip @(firstMau ? "active" : "")"
+                                                        title="@mau.TenMau@(mau.SoLuong <= 0 ? " (Hết)" : "")"
+                                                        data-sp-id="@sp.SanPhamID"
+                                                        data-img="@(mauImgSrc ?? "")"
+                                                        data-color="@dotColor"
+                                                        data-has-img="@(mauImgSrc != null ? "1" : "0")"
+                                                        style="--chip-bg:@dotColor"
+                                                        onclick="swapCardColor(this)"
+                                                        @(mau.SoLuong <= 0 ? "disabled" : "")>
+                                                    @mau.TenMau@(mau.SoLuong <= 0 ? " (hết)" : "")
+                                                </button>
+                                                firstMau = false;
+                                            }
+                                        </div>
+                                    }
+                                </div>
+
+                                @* ── CONTENT: chỉ còn text + actions *@
+                                <div class="prod-body">
+                                    <div class="prod-cat">@sp.DanhMuc?.TenDanhMuc</div>
+                                    <div class="prod-name">@sp.TenSanPham</div>
+                                    <div class="prod-price">@sp.Gia.ToString("N0") đ</div>
+                                    <div class="prod-stock @stClass">@stText</div>
+
+                                    <div class="prod-actions">
+                                        <a asp-controller="Home" asp-action="Details" asp-route-id="@sp.SanPhamID"
+                                           class="prod-btn-detail" onclick="event.stopPropagation()">
+                                            <i class="fas fa-eye"></i> Chi tiết
+                                        </a>
+                                        <button class="prod-btn-cart"
+                                                onclick="event.stopPropagation(); addToCart(@sp.SanPhamID)"
+                                                @(sp.TonKho <= 0 ? "disabled" : "")>
+                                            <i class="fas fa-cart-plus"></i> Giỏ hàng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         }
-                        else if (item.TonKho < 10)
-                        {
-                            <span class="prod-badge"><i class="fas fa-fire"></i> Sắp hết</span>
-                        }
                     </div>
-
-                    <div class="prod-body">
-                        <div class="prod-cat">@item.DanhMuc?.TenDanhMuc</div>
-                        <div class="prod-name">@item.TenSanPham</div>
-                        <div class="prod-price">@item.Gia.ToString("N0") đ</div>
-                        <div class="prod-stock @(item.TonKho >= 10 ? "ok" : item.TonKho > 0 ? "low" : "")">
-                            @if (item.TonKho <= 0)
-                            {
-                                <span><i class="fas fa-times-circle"></i> Hết hàng</span>
-                            }
-                            else if (item.TonKho < 10)
-                            {
-
-                                <span><i class="fas fa-exclamation-circle"></i> Còn @item.TonKho</span>
-                            }
-                            else
-                            {
-
-                                <span><i class="fas fa-check-circle"></i> Còn @item.TonKho</span>
-                            }
-                        </div>
-                        <div class="prod-actions">
-                            <a asp-action="Details" asp-route-id="@item.SanPhamID"
-                               class="prod-btn-detail" onclick="event.stopPropagation()">
-                                <i class="fas fa-info-circle"></i> Chi tiết
-                            </a>
-                            <button class="prod-btn-cart"
-                                    onclick="event.stopPropagation(); addToCart(@item.SanPhamID)"
-                                    @(item.TonKho <= 0 ? "disabled" : "")>
-                                <i class="fas fa-cart-plus"></i> Thêm
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            }
-        }
-        else
-        {
-            <div style="grid-column:1/-1;text-align:center;padding:5rem 0;color:var(--muted);font-family:'DM Sans',sans-serif;">
-                <i class="fas fa-search" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
-                <h4 style="color:var(--text);">Không tìm thấy sản phẩm nào</h4>
-                <p>Hãy thử tìm kiếm với từ khóa khác</p>
-            </div>
-        }
-    </div>
-</section>
-
-<!-- ===================== FEATURES ===================== -->
-<div class="feat-row">
-    <div class="feat-grid">
-        <div class="feat-item">
-            <i class="fas fa-shipping-fast"></i>
-            <h5>Miễn phí vận chuyển</h5>
-            <p>Cho đơn hàng trên 5 triệu</p>
-        </div>
-        <div class="feat-item">
-            <i class="fas fa-shield-alt"></i>
-            <h5>Bảo hành chính hãng</h5>
-            <p>12 – 24 tháng</p>
-        </div>
-        <div class="feat-item">
-            <i class="fas fa-exchange-alt"></i>
-            <h5>Đổi trả dễ dàng</h5>
-            <p>Trong vòng 7 ngày</p>
-        </div>
-        <div class="feat-item">
-            <i class="fas fa-headset"></i>
-            <h5>Hỗ trợ 24/7</h5>
-            <p>Tư vấn nhiệt tình</p>
-        </div>
-    </div>
-</div>
-
-<!-- ===================== CHATBOT ===================== -->
-<div id="chatbot-widget">
-    <button id="chatbot-toggle" class="chatbot-toggle">
-        <i class="fas fa-comments"></i>
-        <span class="chatbot-badge">1</span>
-    </button>
-    <div id="chatbot-container" class="chatbot-container" style="display:none;">
-        <div class="chatbot-header">
-            <div class="chatbot-header-info">
-                <i class="fas fa-robot"></i>
-                <div>
-                    <strong>Trợ lý AI</strong>
-                    <small class="d-block" style="opacity:.7;">Luôn sẵn sàng hỗ trợ</small>
-                </div>
-            </div>
-            <button id="chatbot-close" class="chatbot-close-btn"><i class="fas fa-times"></i></button>
-        </div>
-        <div id="chatbot-messages" class="chatbot-messages">
-            <div class="chatbot-message bot-message">
-                <div class="message-avatar"><i class="fas fa-robot"></i></div>
-                <div class="message-content">
-                    Xin chào! 👋 Tôi là trợ lý AI của CameraShop. Bạn cần tôi giúp gì? 😊
-                    <div class="quick-replies">
-                        <button class="quick-reply" onclick="sendQuickReply('Tư vấn máy ảnh phù hợp cho người mới')">📷 Tư vấn máy ảnh</button>
-                        <button class="quick-reply" onclick="sendQuickReply('Có khuyến mãi gì không?')">🎁 Xem khuyến mãi</button>
-                        <button class="quick-reply" onclick="sendQuickReply('So sánh DSLR và Mirrorless')">🔍 So sánh máy ảnh</button>
-                        <button class="quick-reply" onclick="sendQuickReply('Chính sách bảo hành như thế nào?')">🛡️ Chính sách bảo hành</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="chatbot-input-area">
-            <input type="text" id="chatbot-input" class="chatbot-input" placeholder="Nhập câu hỏi..." />
-            <button id="chatbot-send" class="chatbot-send-btn"><i class="fas fa-paper-plane"></i></button>
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        /* =========================================================
-           CATEGORY CARD TOGGLE (Jujutsu-style)
-        ========================================================= */
-        function toggleCatCard(card) {
-            const current = document.querySelector('.cat-card.expanded');
-            if (current && current !== card) return;
-
-            const expanding = !card.classList.contains('expanded');
-            const icon = card.querySelector('.cat-icon-wrap i');
-
-            if (expanding) icon.style.transform = '';
-
-            if (document.startViewTransition) {
-                card.style.viewTransitionName = 'active-cat';
-                const t = document.startViewTransition(() => {
-                    card.classList.toggle('expanded');
-                    document.body.classList.toggle('cat-modal-open', expanding);
-                });
-                t.finished.finally(() => {
-                    if (!card.classList.contains('expanded'))
-                        card.style.viewTransitionName = '';
-                });
-            } else {
-                card.classList.toggle('expanded');
-                document.body.classList.toggle('cat-modal-open', expanding);
-            }
-        }
-
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                const exp = document.querySelector('.cat-card.expanded');
-                if (exp) toggleCatCard(exp);
-            }
-        });
-
-        /* Parallax on card hover */
-        document.querySelectorAll('.cat-card').forEach(card => {
-            const icon = card.querySelector('.cat-icon-wrap i');
-            card.addEventListener('mousemove', e => {
-                if (card.classList.contains('expanded')) return;
-                const r = card.getBoundingClientRect();
-                const x = (e.clientX - r.left) / r.width  - 0.5;
-                const y = (e.clientY - r.top)  / r.height - 0.5;
-                icon.style.transform =
-                    `perspective(800px) rotateY(${x*18}deg) rotateX(${-y*18}deg) translateZ(25px) scale(1.1)`;
-            });
-            card.addEventListener('mouseleave', () => {
-                if (!card.classList.contains('expanded')) icon.style.transform = '';
-            });
-        });
-
-        /* =========================================================
-           ADD TO CART
-        ========================================================= */
-        function addToCart(id) {
-            fetch('/Cart/AddToCart', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: `sanPhamId=${id}&soLuong=1`
-            })
-            .then(r => r.json())
-            .then(d => {
-                showToast(d.message, d.success ? 'ok' : 'err');
-                if (d.success) {
-                    const b = document.querySelector('.cart-badge');
-                    if (b) b.textContent = d.cartCount;
                 }
-            });
-        }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-search"></i>
+                        <h4 style="color:#fff;margin-bottom:.5rem;">Không tìm thấy sản phẩm</h4>
+                        <p>Thử tìm kiếm với từ khóa khác</p>
+                    </div>
+                }
+            </section>
 
-        function showToast(msg, type) {
-            const t = document.createElement('div');
-            t.style.cssText =
-                `position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;
-                 padding:12px 18px;border-radius:12px;font-family:'DM Sans',sans-serif;
-                 font-size:0.9rem;color:#fff;backdrop-filter:blur(10px);
-                 background:${type==='ok' ? 'rgba(30,90,200,0.9)' : 'rgba(200,40,40,0.9)'};
-                 box-shadow:0 8px 24px rgba(0,0,0,0.35);
-                 animation:catFadeUp 0.3s ease;`;
-            t.innerHTML = `<i class="fas fa-${type==='ok'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
-            document.body.appendChild(t);
-            setTimeout(() => t.remove(), 2800);
-        }
+            <!-- ════════════════ FEATURES BAR ════════════════ -->
+            <div class="feat-bar" data-stagger>
+                <div class="feat-item">
+                    <div class="feat-icon"><i class="fas fa-shipping-fast"></i></div>
+                    <div><div class="feat-title">Miễn phí vận chuyển</div><div class="feat-desc">Đơn trên 5 triệu</div></div>
+                </div>
+                <div class="feat-item">
+                    <div class="feat-icon"><i class="fas fa-certificate"></i></div>
+                    <div><div class="feat-title">Bảo hành chính hãng</div><div class="feat-desc">12 – 24 tháng</div></div>
+                </div>
+                <div class="feat-item">
+                    <div class="feat-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div><div class="feat-title">Đổi trả dễ dàng</div><div class="feat-desc">Trong vòng 7 ngày</div></div>
+                </div>
+                <div class="feat-item">
+                    <div class="feat-icon"><i class="fas fa-headset"></i></div>
+                    <div><div class="feat-title">Hỗ trợ 24/7</div><div class="feat-desc">Tư vấn nhiệt tình</div></div>
+                </div>
+            </div>
 
-        /* =========================================================
-           CHATBOT
-        ========================================================= */
-        const chatToggle    = document.getElementById('chatbot-toggle');
-        const chatContainer = document.getElementById('chatbot-container');
-        const chatClose     = document.getElementById('chatbot-close');
-        const chatInput     = document.getElementById('chatbot-input');
-        const chatSend      = document.getElementById('chatbot-send');
-        const chatMessages  = document.getElementById('chatbot-messages');
+            <!-- ════════════════ CTA ════════════════ -->
+            <section class="cta-sec" data-reveal="scale">
+                <h2 class="cta-title">SẴN SÀNG<br>CHỤP <em>TUYỆT VỜI?</em></h2>
+                <p class="cta-desc">Khám phá hơn 500 sản phẩm chính hãng với giá tốt nhất thị trường</p>
+                <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+                    <a asp-controller="Home" asp-action="Index" class="btn-primary-cam">
+                        <i class="fas fa-camera"></i> Mua sắm ngay
+                    </a>
+                    <a asp-controller="Account" asp-action="Register" class="btn-outline-cam">
+                        <i class="fas fa-user-plus"></i> Đăng ký thành viên
+                    </a>
+                </div>
+            </section>
 
-        chatToggle.addEventListener('click', () => {
-            chatContainer.style.display = chatContainer.style.display === 'none' ? 'flex' : 'none';
-            document.querySelector('.chatbot-badge').style.display = 'none';
-        });
-        chatClose.addEventListener('click', () => { chatContainer.style.display = 'none'; });
+            <!-- ════════════════ CHATBOT ════════════════ -->
+            <div id="chatbot-widget">
+                <button id="chatbot-toggle" class="chatbot-toggle">
+                    <i class="fas fa-comments"></i>
+                    <span class="chatbot-badge">1</span>
+                </button>
+                <div id="chatbot-container" class="chatbot-container" style="display:none;">
+                    <div class="chatbot-header">
+                        <div class="chatbot-header-info">
+                            <i class="fas fa-robot"></i>
+                            <div><strong>Trợ lý AI</strong><small class="d-block" style="opacity:.6;font-size:.72rem;">Luôn sẵn sàng hỗ trợ</small></div>
+                        </div>
+                        <button id="chatbot-close" class="chatbot-close-btn"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div id="chatbot-messages" class="chatbot-messages">
+                        <div class="chatbot-message">
+                            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+                            <div class="message-content">
+                                Xin chào! 👋 Tôi là trợ lý AI của CameraShop. Bạn cần giúp gì?
+                                <div class="quick-replies">
+                                    <button class="quick-reply" onclick="sendQuickReply('Tư vấn máy ảnh cho người mới')">📷 Tư vấn máy ảnh</button>
+                                    <button class="quick-reply" onclick="sendQuickReply('So sánh DSLR và Mirrorless')">🔍 So sánh máy ảnh</button>
+                                    <button class="quick-reply" onclick="sendQuickReply('Chính sách bảo hành?')">🛡️ Bảo hành</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chatbot-input-area">
+                        <input type="text" id="chatbot-input" class="chatbot-input" placeholder="Nhập câu hỏi..." />
+                        <button id="chatbot-send" class="chatbot-send-btn"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
 
-        async function sendMessage(text) {
-            if (!text.trim()) return;
-            appendMsg('user', text);
-            chatInput.value = '';
-            const tid = showTyping();
-            try {
-                const r = await fetch('@Url.Action("GetResponse", "Chat")', {
-                    method:'POST',
-                    headers:{'Content-Type':'application/json'},
-                    body:JSON.stringify({message:text})
+        </div><!-- end .page-wrap -->
+@section Scripts {
+            {{!-- GSAP + ScrollTrigger từ CDN --}}
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+            <script>
+                gsap.registerPlugin(ScrollTrigger);
+                const isMobile = window.matchMedia('(pointer:coarse)').matches;
+
+                /* ═══ HERO ANIMATE IN ════════════════════════════════════ */
+                (function(){
+                    const tl = gsap.timeline({ defaults:{ ease:'power3.out' } });
+                    tl.from('.hero-eyebrow',  { y:30, opacity:0, duration:.7 }, .3)
+                      .from('#hero-title',    { y:60, opacity:0, duration:.9, stagger:.1 }, .5)
+                      .from('.hero-desc',     { y:30, opacity:0, duration:.7 }, .9)
+                      .from('.hero-actions > *', { y:20, opacity:0, duration:.6, stagger:.12 }, 1.1)
+                      .from('.hero-stats .stat-item', { x:30, opacity:0, duration:.6, stagger:.15 }, 1.2)
+                      .from('.scroll-cue',    { opacity:0, duration:.6 }, 1.6);
+                })();
+
+                /* ═══ SCROLL REVEAL ══════════════════════════════════════ */
+                const revealObs = new IntersectionObserver(entries => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('visible');
+                            revealObs.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: .1 });
+
+                document.querySelectorAll('[data-reveal]').forEach(el => revealObs.observe(el));
+
+                /* Stagger children */
+                const staggerObs = new IntersectionObserver(entries => {
+                    entries.forEach(e => {
+                        if (e.isIntersecting) {
+                            [...e.target.children].forEach((c, i) =>
+                                setTimeout(() => c.classList.add('visible'), i * 80));
+                            staggerObs.unobserve(e.target);
+                        }
+                    });
+                }, { threshold: .06 });
+
+                document.querySelectorAll('[data-stagger]').forEach(el => staggerObs.observe(el));
+
+                /* ═══ GSAP SCROLLTRIGGER – HERO CLIP ════════════════════ */
+                // Hero row thu nhỏ khi cuộn
+                gsap.to('.hero', {
+                    clipPath: 'polygon(2% 0%, 98% 0%, 100% 100%, 0% 100%)',
+                    borderRadius: '0 0 30px 30px',
+                    scrollTrigger: {
+                        trigger: '.hero', start: 'top top',
+                        end: 'bottom top', scrub: 1.2
+                    }
                 });
-                const d = await r.json();
-                removeTyping(tid);
-                appendMsg('bot', d.success ? d.reply : 'Lỗi: ' + d.reply);
-            } catch {
-                removeTyping(tid);
-                appendMsg('bot','Không thể kết nối với máy chủ.');
-            }
-        }
 
-        chatSend.addEventListener('click', () => sendMessage(chatInput.value));
-        chatInput.addEventListener('keypress', e => { if (e.key==='Enter') sendMessage(chatInput.value); });
-        window.sendQuickReply = t => sendMessage(t);
+                /* Hero content parallax */
+                gsap.to('.hero-content', {
+                    y: 120, opacity: 0,
+                    scrollTrigger: {
+                        trigger: '.hero', start: 'top top',
+                        end: '60% top', scrub: 1
+                    }
+                });
 
-        function appendMsg(sender, text) {
-            const d = document.createElement('div');
-            d.className = `chatbot-message ${sender}-message`;
-            d.innerHTML = `<div class="message-avatar"><i class="fas fa-${sender==='bot'?'robot':'user'}"></i></div>
-                           <div class="message-content">${text}</div>`;
-            chatMessages.appendChild(d);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-        }
+                /* ═══ 3D TILT PRODUCT CARDS (style giống code mẫu) ═════════ */
+                (function initProdTilt() {
+                    if (isMobile) return;
+                    document.querySelectorAll('.prod-card').forEach(card => {
+                        const overflow = card.querySelector('.prod-overflow');
 
-        function showTyping() {
-            const id = 'ty-' + Date.now();
-            const d = document.createElement('div');
-            d.id = id; d.className = 'chatbot-message bot-message';
-            d.innerHTML = `<div class="message-avatar"><i class="fas fa-robot"></i></div>
-                <div class="message-content"><div class="typing-indicator">
-                    <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
-                </div></div>`;
-            chatMessages.appendChild(d);
-            chatMessages.scrollTop = chatMessages.scrollHeight;
-            return id;
-        }
+                        card.addEventListener('mousemove', e => {
+                            const r = card.getBoundingClientRect();
+                            const x = (e.clientX - r.left) / r.width  - .5;  // -0.5 → +0.5
+                            const y = (e.clientY - r.top)  / r.height - .5;
 
-        function removeTyping(id) { document.getElementById(id)?.remove(); }
-    </script>
+                            // Tilt toàn card
+                            gsap.to(card, {
+                                rotationY:  x * 14,
+                                rotationX: -y * 14,
+                                translateY: -10,
+                                scale: 1.03,
+                                duration: .35, ease: 'power2.out',
+                                transformPerspective: 900
+                            });
+
+                            // Ảnh bên trong dịch ngược chiều tạo parallax depth
+                            if (overflow) {
+                                const img = overflow.querySelector('img');
+                                if (img) gsap.to(img, {
+                                    x: x * -18, y: y * -12,
+                                    duration: .4, ease: 'power2.out'
+                                });
+                            }
+                        });
+
+                        card.addEventListener('mouseleave', () => {
+                            gsap.to(card, {
+                                rotationY: 0, rotationX: 0,
+                                translateY: 0, scale: 1,
+                                duration: .55, ease: 'power3.out'
+                            });
+                            if (overflow) {
+                                const img = overflow.querySelector('img');
+                                if (img) gsap.to(img, { x:0, y:0, duration:.55, ease:'power3.out' });
+                            }
+                        });
+                    });
+                })();
+
+                /* ═══ COLOR CHIP SWAP – đổi ảnh khi click chip màu ════════
+                   Giống changeModelStyle() trong code mẫu:
+                   - Nếu màu có ảnh riêng trong DB → đổi src ảnh (fade)
+                   - Nếu không có ảnh riêng → dùng hue-rotate() filter
+                   ═══════════════════════════════════════════════════════ */
+                function swapCardColor(chip) {
+                    const imgSrc = chip.dataset.img;     // base64 ảnh màu từ DB (hoặc rỗng)
+                    const color  = chip.dataset.color;   // hex màu để tính hue
+                    const hasImg = chip.dataset.hasImg === '1';
+
+                    // 1. Đặt active chip (bỏ active tất cả, set lại chip này)
+                    const card = chip.closest('.prod-card');
+                    card.querySelectorAll('.prod-color-chip').forEach(c => c.classList.remove('active'));
+                    chip.classList.add('active');
+
+                    const cardImg = card.querySelector('.prod-overflow img');
+
+                    if (hasImg && imgSrc && cardImg) {
+                        // ── Có ảnh riêng: đổi src với animation fade giống onLoad trong code mẫu
+                        gsap.to(cardImg, {
+                            opacity: 0, scale: .88, duration: .2, ease: 'power2.in',
+                            onComplete: () => {
+                                cardImg.src = imgSrc;
+                                cardImg.style.filter = '';   // reset filter cũ
+                                gsap.to(cardImg, { opacity: 1, scale: 1, duration: .35, ease: 'power2.out' });
+                            }
+                        });
+                    } else if (cardImg) {
+                        // ── Không có ảnh riêng: dùng hue-rotate + saturate giống changeModelStyle()
+                        const hue = hexToHue(color);
+                        // Animate filter bằng CSS transition
+                        cardImg.style.transition = 'filter .35s ease';
+                        cardImg.style.filter = `hue-rotate(${hue}deg) saturate(1.4) brightness(1.05)`;
+                    }
+                }
+
+                /* Tính hue-rotate từ hex màu */
+                function hexToHue(hex) {
+                    if (!hex || !hex.startsWith('#') || hex.length < 7) return 0;
+                    const r = parseInt(hex.slice(1,3),16)/255;
+                    const g = parseInt(hex.slice(3,5),16)/255;
+                    const b = parseInt(hex.slice(5,7),16)/255;
+                    const max = Math.max(r,g,b), min = Math.min(r,g,b);
+                    let h = 0;
+                    if (max !== min) {
+                        const d = max - min;
+                        if      (max===r) h = ((g-b)/d + (g<b?6:0))*60;
+                        else if (max===g) h = ((b-r)/d + 2)*60;
+                        else              h = ((r-g)/d + 4)*60;
+                    }
+                    return Math.round(h);
+                }
+
+                /* ═══ 3D TILT CAT CARDS ══════════════════════════════════ */
+                if (!isMobile) {
+                    document.querySelectorAll('.cat-card').forEach(card => {
+                        card.addEventListener('mousemove', e => {
+                            const r = card.getBoundingClientRect();
+                            const x = (e.clientX - r.left) / r.width  - .5;
+                            const y = (e.clientY - r.top)  / r.height - .5;
+                            const icon = card.querySelector('.cat-icon');
+                            gsap.to(card, {
+                                rotationY: x * 10, rotationX: -y * 10,
+                                duration: .35, ease: 'power2.out',
+                                transformPerspective: 700
+                            });
+                            if (icon) gsap.to(icon, { x: x*12, y: y*8, duration:.4, ease:'power2.out' });
+                        });
+                        card.addEventListener('mouseleave', () => {
+                            const icon = card.querySelector('.cat-icon');
+                            gsap.to(card, { rotationY:0, rotationX:0, duration:.5, ease:'power3.out' });
+                            if (icon) gsap.to(icon, { x:0, y:0, duration:.5, ease:'power3.out' });
+                        });
+                    });
+                }
+
+                /* ═══ ABOUT IMAGE SCROLL PARALLAX ═══════════════════════ */
+                gsap.to('.about-img-wrap', {
+                    y: -40,
+                    scrollTrigger: {
+                        trigger: '.about-sec', start: 'top bottom',
+                        end: 'bottom top', scrub: 1
+                    }
+                });
+
+                /* ═══ STORY FRAME PARALLAX ═══════════════════════════════ */
+                gsap.to('.story-frame', {
+                    y: -50,
+                    scrollTrigger: {
+                        trigger: '.story-sec', start: 'top bottom',
+                        end: 'bottom top', scrub: 1
+                    }
+                });
+
+                /* ═══ ADD TO CART ════════════════════════════════════════ */
+                function addToCart(id) {
+                    fetch('/Cart/AddToCart', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: `sanPhamId=${id}&soLuong=1`
+                    })
+                    .then(r => r.json())
+                    .then(d => {
+                        showToast(d.message, d.success ? 'ok' : 'err');
+                        if (d.success) {
+                            const b = document.querySelector('.cart-badge');
+                            if (b) b.textContent = d.cartCount;
+                        }
+                    });
+                }
+
+                function showToast(msg, type) {
+                    const t = document.createElement('div');
+                    t.style.cssText =
+                        `position:fixed;top:20px;right:20px;z-index:9999;min-width:280px;
+                         padding:12px 18px;border-radius:8px;
+                         font-family:'Space Grotesk',sans-serif;font-size:.88rem;
+                         color:${type==='ok'?'#000':'#fff'};
+                         background:${type==='ok'?'#c8ff00':'rgba(200,40,40,.92)'};
+                         box-shadow:0 8px 24px rgba(0,0,0,.35);
+                         animation:toastIn .3s ease;`;
+                    t.innerHTML = `<i class="fas fa-${type==='ok'?'check-circle':'exclamation-circle'}"></i> ${msg}`;
+                    document.body.appendChild(t);
+                    setTimeout(() => t.remove(), 2800);
+                }
+
+                /* ═══ CHATBOT ════════════════════════════════════════════ */
+                const chatToggle    = document.getElementById('chatbot-toggle');
+                const chatContainer = document.getElementById('chatbot-container');
+                const chatClose     = document.getElementById('chatbot-close');
+                const chatInput     = document.getElementById('chatbot-input');
+                const chatSend      = document.getElementById('chatbot-send');
+                const chatMessages  = document.getElementById('chatbot-messages');
+
+                chatToggle.addEventListener('click', () => {
+                    const open = chatContainer.style.display === 'none';
+                    chatContainer.style.display = open ? 'flex' : 'none';
+                    if (open) document.querySelector('.chatbot-badge').style.display = 'none';
+                });
+                chatClose.addEventListener('click', () => { chatContainer.style.display = 'none'; });
+
+                async function sendMessage(text) {
+                    if (!text.trim()) return;
+                    appendMsg('user', text);
+                    chatInput.value = '';
+                    const tid = showTyping();
+                    try {
+                        const r = await fetch('@Url.Action("GetResponse", "Chat")', {
+                            method:'POST', headers:{'Content-Type':'application/json'},
+                            body: JSON.stringify({message: text})
+                        });
+                        const d = await r.json();
+                        removeTyping(tid);
+                        appendMsg('bot', d.success ? d.reply : 'Lỗi: ' + d.reply);
+                    } catch {
+                        removeTyping(tid);
+                        appendMsg('bot','Không thể kết nối với máy chủ.');
+                    }
+                }
+                chatSend.addEventListener('click', () => sendMessage(chatInput.value));
+                chatInput.addEventListener('keypress', e => { if(e.key==='Enter') sendMessage(chatInput.value); });
+                window.sendQuickReply = t => sendMessage(t);
+
+                function appendMsg(sender, text) {
+                    const d = document.createElement('div');
+                    d.className = `chatbot-message${sender==='user'?' user-message':''}`;
+                    d.innerHTML = `<div class="message-avatar"><i class="fas fa-${sender==='bot'?'robot':'user'}"></i></div>
+                                   <div class="message-content">${text}</div>`;
+                    chatMessages.appendChild(d);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+                function showTyping() {
+                    const id = 'ty-'+Date.now();
+                    const d = document.createElement('div');
+                    d.id = id; d.className = 'chatbot-message';
+                    d.innerHTML = `<div class="message-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="message-content"><div class="typing-indicator">
+                            <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+                        </div></div>`;
+                    chatMessages.appendChild(d);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    return id;
+                }
+                function removeTyping(id) { document.getElementById(id)?.remove(); }
+            </script>
 }

@@ -1,0 +1,215 @@
+﻿@{
+    ViewData["Title"] = "Quên mật khẩu";
+}
+
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .qmk-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        overflow: hidden;
+        max-width: 480px;
+        width: 100%;
+        padding: 50px 45px;
+    }
+
+    .qmk-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 8px 24px rgba(102,126,234,.35);
+    }
+
+    .qmk-title {
+        font-size: 1.9rem;
+        font-weight: 800;
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: .4rem;
+    }
+
+    .qmk-subtitle {
+        color: #7f8c8d;
+        text-align: center;
+        font-size: .9rem;
+        margin-bottom: 2rem;
+        line-height: 1.6;
+    }
+
+    .form-control {
+        padding: 12px 15px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all .3s;
+    }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 .2rem rgba(102,126,234,.15);
+        }
+
+    .input-group-text {
+        background: transparent;
+        border: 2px solid #e9ecef;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+        border-radius: 0 10px 10px 0;
+    }
+
+    .btn-send {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        transition: all .3s;
+        width: 100%;
+    }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,.4);
+            color: white;
+        }
+
+    .steps {
+        display: flex;
+        justify-content: center;
+        gap: .5rem;
+        margin-bottom: 2rem;
+    }
+
+    .step {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .78rem;
+        color: #adb5bd;
+        font-weight: 600;
+    }
+
+        .step.active {
+            color: #667eea;
+        }
+
+        .step.done {
+            color: #28a745;
+        }
+
+    .step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .72rem;
+        font-weight: 700;
+        background: #e9ecef;
+        color: #6c757d;
+    }
+
+    .step.active .step-num {
+        background: #667eea;
+        color: white;
+    }
+
+    .step.done .step-num {
+        background: #28a745;
+        color: white;
+    }
+
+    .step-arrow {
+        color: #dee2e6;
+        font-size: .7rem;
+    }
+</style>
+
+<div class="login-container">
+    <div class="qmk-card">
+
+        <!-- Steps indicator -->
+        <div class="steps">
+            <div class="step active">
+                <div class="step-num">1</div>
+                <span>Xác minh</span>
+            </div>
+            <span class="step-arrow"><i class="fas fa-chevron-right"></i></span>
+            <div class="step">
+                <div class="step-num">2</div>
+                <span>Nhập OTP</span>
+            </div>
+            <span class="step-arrow"><i class="fas fa-chevron-right"></i></span>
+            <div class="step">
+                <div class="step-num">3</div>
+                <span>Mật khẩu mới</span>
+            </div>
+        </div>
+
+        <div class="qmk-icon"><i class="fas fa-key"></i></div>
+        <h2 class="qmk-title">Quên mật khẩu?</h2>
+        <p class="qmk-subtitle">
+            Nhập tên đăng nhập hoặc email của bạn.<br />
+            Chúng tôi sẽ gửi mã OTP để đặt lại mật khẩu.
+        </p>
+
+        @if (TempData["QMKError"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="fas fa-exclamation-circle me-1"></i> @TempData["QMKError"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["QMKInfo"] != null)
+        {
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-1"></i> @TempData["QMKInfo"]
+            </div>
+        }
+
+        <form asp-action="QuenMatKhau" method="post">
+            @Html.AntiForgeryToken()
+            <div class="mb-4">
+                <label class="form-label fw-bold">Tên đăng nhập hoặc Email</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-user"></i></span>
+                    <input type="text" name="tenDangNhapOrEmail" class="form-control"
+                           placeholder="Nhập tên đăng nhập hoặc email..."
+                           required autofocus />
+                </div>
+            </div>
+            <button type="submit" class="btn-send">
+                <i class="fas fa-paper-plane me-1"></i> Gửi mã OTP
+            </button>
+        </form>
+
+        <div class="text-center mt-4">
+            <a asp-action="Login" style="color:#667eea;font-weight:600;text-decoration:none;">
+                <i class="fas fa-arrow-left me-1"></i> Quay lại đăng nhập
+            </a>
+        </div>
+    </div>
+</div>

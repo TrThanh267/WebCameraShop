@@ -6,6 +6,7 @@ using AssigmentC4_TrinhHuuThanh.Models.DataModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel;
 
 namespace BanMayAnh.Controllers
 {
@@ -367,6 +368,8 @@ namespace BanMayAnh.Controllers
         {
             if (!string.IsNullOrWhiteSpace(tenMau) && soLuong >= 0)
             {
+                
+
                 var mauCu = await _context.mauSacSanPhams
                     .FirstOrDefaultAsync(m => m.ChiTietSanPhamID == chiTietSanPhamId &&
                                               m.TenMau.ToLower() == tenMau.Trim().ToLower());
@@ -384,6 +387,21 @@ namespace BanMayAnh.Controllers
                         anhBytes = ms.ToArray();
                     }
 
+                    //kiem tra soluongmau khong qua tonkho
+                    var tongsoluongsanpham = await _context.SanPhams.Where(x => x.SanPhamID == sanPhamId)
+                                                                  .Select(x => x.TonKho)
+                                                                  .FirstOrDefaultAsync();
+                    var tongHienTai = await _context.mauSacSanPhams
+                                        .Where(m => m.ChiTietSanPhamID == chiTietSanPhamId)
+                                        .SumAsync(m => m.SoLuong);
+
+                    if (tongHienTai + soLuong > tongsoluongsanpham)
+                    {
+                        TempData["Error"] = "Tổng số lượng màu vượt quá tồn kho!";
+                        return RedirectToAction("ChiTietSanPham", new { sanPhamId });
+                    }
+
+                    //them cao dtabase
                     _context.mauSacSanPhams.Add(new MauSacSanPham
                     {
                         ChiTietSanPhamID = chiTietSanPhamId,
@@ -391,7 +409,6 @@ namespace BanMayAnh.Controllers
                         SoLuong = soLuong,
                         HinhAnh = anhBytes
                     });
-                    await _context.SaveChangesAsync();
                     await CapNhatTongSoLuong(chiTietSanPhamId);
                     await _context.SaveChangesAsync();
                     TempData["Success"] = $"Đã thêm màu '{tenMau}'!";
@@ -463,6 +480,7 @@ namespace BanMayAnh.Controllers
         // ---- HELPER: cập nhật SoLuong trong ChiTietSanPham = tổng các màu ----
         private async Task CapNhatTongSoLuong(int chiTietSanPhamId)
         {
+            
             var chiTiet = await _context.chiTietSanPhams.FindAsync(chiTietSanPhamId);
             if (chiTiet != null)
             {
@@ -470,6 +488,17 @@ namespace BanMayAnh.Controllers
                     .Where(m => m.ChiTietSanPhamID == chiTietSanPhamId)
                     .SumAsync(m => m.SoLuong);
             }
+        }
+
+        private async Task<int> TongSoLuongMauSac(int chiTietSanPhamId)
+        {
+
+
+            var tongSoLuong = await _context.mauSacSanPhams
+            .Where(m => m.ChiTietSanPhamID == chiTietSanPhamId)
+            .SumAsync(m => m.SoLuong);
+
+            return tongSoLuong;
         }
 
         #endregion
