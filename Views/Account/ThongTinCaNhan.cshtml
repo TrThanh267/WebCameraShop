@@ -1,0 +1,645 @@
+﻿@using Assigmemt_Thanh_C4.Models.DataModels
+@model NguoiDung
+
+@{
+    ViewData["Title"] = "Thông tin cá nhân";
+    var donHangs = ViewBag.DonHangs as List<DonHang> ?? new List<DonHang>();
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --bg: #06080f;
+        --card-bg: rgba(14,20,38,.85);
+        --accent: #4f8ef7;
+        --accent2: #764ba2;
+        --text: #f0f4ff;
+        --muted: #7a8aaa;
+        --border: rgba(255,255,255,.07);
+        --green: #4ade80;
+        --yellow: #fbbf24;
+        --red: #f87171;
+        --spring: cubic-bezier(.34,1.56,.64,1);
+    }
+
+    body {
+        background: var(--bg);
+        font-family: 'DM Sans',sans-serif;
+        color: var(--text);
+    }
+
+    .profile-section {
+        padding: 2.5rem 0 4rem;
+    }
+
+    .avatar-wrap {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: linear-gradient(135deg,var(--accent),var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: #fff;
+        font-family: 'Bebas Neue',sans-serif;
+        margin: 0 auto 1rem;
+        flex-shrink: 0;
+        box-shadow: 0 8px 24px rgba(79,142,247,.35);
+    }
+
+    .profile-header {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-header-info h4 {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.8rem;
+        letter-spacing: 1px;
+        color: var(--text);
+        margin: 0 0 .3rem;
+    }
+
+    .profile-header-info p {
+        color: var(--muted);
+        font-size: .85rem;
+        margin: 0;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: .3rem .85rem;
+        border-radius: 20px;
+        margin-left: .5rem;
+    }
+
+        .profile-badge.admin {
+            background: rgba(248,113,113,.15);
+            border: 1px solid rgba(248,113,113,.3);
+            color: var(--red);
+        }
+
+        .profile-badge.member {
+            background: rgba(79,142,247,.15);
+            border: 1px solid rgba(79,142,247,.3);
+            color: var(--accent);
+        }
+
+    .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill,minmax(140px,1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem;
+        text-align: center;
+    }
+
+        .stat-card .num {
+            font-family: 'Bebas Neue',sans-serif;
+            font-size: 2rem;
+            letter-spacing: 1px;
+            color: var(--accent);
+        }
+
+        .stat-card .lbl {
+            font-size: .75rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+    .profile-tabs {
+        display: flex;
+        gap: .5rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .ptab {
+        padding: .55rem 1.2rem;
+        border-radius: 10px;
+        border: 1.5px solid var(--border);
+        background: var(--card-bg);
+        color: var(--muted);
+        font-size: .85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: 'DM Sans',sans-serif;
+    }
+
+        .ptab.active {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .ptab:hover:not(.active) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+    .tab-panel {
+        display: none;
+    }
+
+        .tab-panel.show {
+            display: block;
+        }
+
+    .pcard {
+        background: var(--card-bg);
+        backdrop-filter: blur(14px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.8rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .pcard-title {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.3rem;
+        letter-spacing: 1px;
+        color: var(--text);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .pcard-title i {
+            color: var(--accent);
+            font-size: 1rem;
+        }
+
+    .pfield {
+        margin-bottom: 1rem;
+    }
+
+        .pfield label {
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: .4rem;
+            display: block;
+        }
+
+        .pfield input {
+            width: 100%;
+            background: rgba(255,255,255,.04);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            padding: .6rem 1rem;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .9rem;
+            transition: border-color .2s;
+        }
+
+            .pfield input:focus {
+                outline: none;
+                border-color: var(--accent);
+                background: rgba(79,142,247,.06);
+            }
+
+            .pfield input::placeholder {
+                color: var(--muted);
+            }
+
+        .pfield .readonly-val {
+            color: var(--text);
+            font-size: .92rem;
+            padding: .6rem 0;
+        }
+
+    /* OTP notice banner */
+    .otp-notice {
+        background: rgba(79,142,247,.08);
+        border: 1px solid rgba(79,142,247,.2);
+        border-radius: 10px;
+        padding: .7rem 1rem;
+        margin-bottom: 1.2rem;
+        font-size: .82rem;
+        color: #7ab0ff;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg,var(--accent),var(--accent2));
+        border: none;
+        color: #fff;
+        padding: .7rem 1.8rem;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: .9rem;
+        font-family: 'DM Sans',sans-serif;
+        cursor: pointer;
+        transition: all .3s var(--spring);
+    }
+
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(79,142,247,.4);
+        }
+
+    .palert {
+        padding: .75rem 1rem;
+        border-radius: 10px;
+        font-size: .85rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .palert.ok {
+            background: rgba(74,222,128,.1);
+            border: 1px solid rgba(74,222,128,.25);
+            color: var(--green);
+        }
+
+        .palert.err {
+            background: rgba(248,113,113,.1);
+            border: 1px solid rgba(248,113,113,.25);
+            color: var(--red);
+        }
+
+    .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: .4rem;
+        background: var(--border);
+    }
+
+        .strength-bar .fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: all .3s;
+        }
+
+    .divider {
+        border-color: var(--border);
+        margin: 1.5rem 0;
+    }
+
+    /* Orders */
+    .order-item {
+        background: rgba(255,255,255,.025);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin-bottom: .7rem;
+        transition: border-color .2s;
+    }
+
+        .order-item:hover {
+            border-color: rgba(79,142,247,.25);
+        }
+
+    .order-id {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+        color: var(--text);
+    }
+
+    .order-date {
+        font-size: .78rem;
+        color: var(--muted);
+        margin-left: .4rem;
+    }
+
+    .order-total {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 1.2rem;
+        color: var(--red);
+    }
+
+    .sc {
+        font-size: .7rem;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        padding: .25rem .7rem;
+        border-radius: 20px;
+    }
+
+        .sc.cho {
+            background: rgba(251,191,36,.15);
+            border: 1px solid rgba(251,191,36,.3);
+            color: var(--yellow);
+        }
+
+        .sc.dang {
+            background: rgba(79,142,247,.15);
+            border: 1px solid rgba(79,142,247,.3);
+            color: var(--accent);
+        }
+
+        .sc.giao {
+            background: rgba(74,222,128,.15);
+            border: 1px solid rgba(74,222,128,.3);
+            color: var(--green);
+        }
+
+        .sc.huy {
+            background: rgba(248,113,113,.15);
+            border: 1px solid rgba(248,113,113,.3);
+            color: var(--red);
+        }
+
+    .view-all-link {
+        display: block;
+        text-align: center;
+        margin-top: 1rem;
+        color: var(--accent);
+        font-size: .85rem;
+        font-weight: 600;
+        text-decoration: none;
+        padding: .6rem;
+        border-radius: 8px;
+        border: 1px solid rgba(79,142,247,.25);
+        transition: all .2s;
+    }
+
+        .view-all-link:hover {
+            background: rgba(79,142,247,.1);
+            color: var(--accent);
+            text-decoration: none;
+        }
+</style>
+
+<div class="profile-section">
+    <div class="container">
+
+        <!-- Header -->
+        <div class="profile-header">
+            <div class="avatar-wrap">
+                @((Model.HoTen?.Length > 0 ? Model.HoTen[0] : Model.TenDangNhap[0]).ToString().ToUpper())
+            </div>
+            <div class="profile-header-info">
+                <h4>
+                    @(Model.HoTen ?? Model.TenDangNhap)
+                    <span class="profile-badge @(Model.Quyen?.TenQuyen == "Admin" ? "admin" : "member")">
+                        @(Model.Quyen?.TenQuyen ?? "Khách hàng")
+                    </span>
+                </h4>
+                <p>
+                    <i class="fas fa-user me-1"></i>@Model.TenDangNhap
+                    @if (!string.IsNullOrEmpty(Model.Email))
+                    {
+                        <span class="ms-3"><i class="fas fa-envelope me-1"></i>@Model.Email</span>
+                    }
+                    <span class="ms-3"><i class="fas fa-calendar-alt me-1"></i>Tham gia @Model.NgayTao.ToString("dd/MM/yyyy")</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="stat-grid">
+            <div class="stat-card"><div class="num">@donHangs.Count</div><div class="lbl">Đơn gần đây</div></div>
+            <div class="stat-card"><div class="num">@donHangs.Count(d => d.TrangThai == "Đã giao")</div><div class="lbl">Đã nhận</div></div>
+            <div class="stat-card"><div class="num">@donHangs.Count(d => d.TrangThai == "Chờ xác nhận" || d.TrangThai == "Đang giao")</div><div class="lbl">Đang xử lý</div></div>
+            <div class="stat-card"><div class="num" style="font-size:1.1rem;">@donHangs.Sum(d => d.TongTien).ToString("N0")đ</div><div class="lbl">Tổng chi tiêu</div></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="profile-tabs">
+            <button class="ptab active" onclick="showTab('thongtin',this)"><i class="fas fa-user me-1"></i> Thông tin</button>
+            <button class="ptab" onclick="showTab('matkhau',this)"><i class="fas fa-lock me-1"></i> Đổi mật khẩu</button>
+            <button class="ptab" onclick="showTab('donhang',this)"><i class="fas fa-box-open me-1"></i> Đơn hàng</button>
+        </div>
+
+        <!-- ===== TAB 1: THÔNG TIN ===== -->
+        <div class="tab-panel show" id="tab-thongtin">
+            <div class="pcard">
+                <div class="pcard-title"><i class="fas fa-user-edit"></i> Thông tin cá nhân</div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="palert ok"><i class="fas fa-check-circle"></i> @TempData["Success"]</div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="palert err"><i class="fas fa-exclamation-circle"></i> @TempData["Error"]</div>
+                }
+
+                <div class="otp-notice">
+                    <i class="fas fa-shield-alt"></i>
+                    Khi lưu, hệ thống sẽ gửi <strong>mã OTP</strong> đến email của bạn để xác nhận thay đổi.
+                </div>
+
+                @* Form submit → GuiOtpThongTin (không phải ThongTinCaNhan POST) *@
+                <form asp-action="GuiOtpThongTin" method="post">
+                    @Html.AntiForgeryToken()
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Tên đăng nhập</label>
+                                <div class="readonly-val"><i class="fas fa-user me-1" style="color:var(--muted)"></i>@Model.TenDangNhap</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Quyền</label>
+                                <div class="readonly-val"><i class="fas fa-shield-alt me-1" style="color:var(--muted)"></i>@(Model.Quyen?.TenQuyen ?? "Khách hàng")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Họ và tên</label>
+                                <input type="text" name="hoTen" value="@Model.HoTen" placeholder="Nhập họ tên..." />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Email <span style="color:var(--accent);font-size:.7rem;">(OTP sẽ gửi về đây)</span></label>
+                                <input type="email" name="email" value="@Model.Email" placeholder="example@email.com" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Số điện thoại</label>
+                                <input type="tel" name="soDienThoai" value="@Model.SoDienThoai" placeholder="09xx xxx xxx" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="pfield">
+                                <label>Ngày tạo tài khoản</label>
+                                <div class="readonly-val"><i class="fas fa-calendar me-1" style="color:var(--muted)"></i>@Model.NgayTao.ToString("dd/MM/yyyy")</div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="pfield">
+                                <label>Địa chỉ mặc định</label>
+                                <input type="text" name="diaChi" value="@Model.DiaChi" placeholder="Số nhà, tên đường, quận/huyện..." />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-2">
+                        <button type="submit" class="btn-save">
+                            <i class="fas fa-paper-plane me-1"></i> Gửi OTP & Lưu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== TAB 2: ĐỔI MẬT KHẨU ===== -->
+        <div class="tab-panel" id="tab-matkhau">
+            <div class="pcard">
+                <div class="pcard-title"><i class="fas fa-lock"></i> Đổi mật khẩu</div>
+
+                @if (TempData["SuccessMatKhau"] != null)
+                {
+                    <div class="palert ok"><i class="fas fa-check-circle"></i> @TempData["SuccessMatKhau"]</div>
+                }
+                @if (TempData["ErrorMatKhau"] != null)
+                {
+                    <div class="palert err"><i class="fas fa-exclamation-circle"></i> @TempData["ErrorMatKhau"]</div>
+                }
+
+                <div class="otp-notice">
+                    <i class="fas fa-shield-alt"></i>
+                    Mã OTP sẽ được gửi đến email
+                    <strong style="color:var(--text);">@(string.IsNullOrEmpty(Model.Email) ? "(chưa có email)" : Model.Email)</strong>
+                    để xác nhận đổi mật khẩu.
+                </div>
+
+                @* Form submit → GuiOtpDoiMatKhau *@
+                <form asp-action="GuiOtpDoiMatKhau" method="post" style="max-width:460px;">
+                    @Html.AntiForgeryToken()
+                    <div class="pfield">
+                        <label>Mật khẩu hiện tại</label>
+                        <input type="password" name="matKhauCu" placeholder="Nhập mật khẩu hiện tại..." required />
+                    </div>
+                    <hr class="divider" />
+                    <div class="pfield">
+                        <label>Mật khẩu mới</label>
+                        <input type="password" name="matKhauMoi" id="matKhauMoi"
+                               placeholder="Ít nhất 6 ký tự..." required oninput="checkStrength(this.value)" />
+                        <div class="strength-bar mt-1"><div class="fill" id="strengthFill" style="width:0%"></div></div>
+                        <small id="strengthText" style="color:var(--muted);font-size:.75rem;"></small>
+                    </div>
+                    <div class="pfield">
+                        <label>Xác nhận mật khẩu mới</label>
+                        <input type="password" name="xacNhanMatKhau" id="xacNhanMK"
+                               placeholder="Nhập lại mật khẩu mới..." required oninput="checkMatch()" />
+                        <small id="matchText" style="font-size:.75rem;"></small>
+                    </div>
+                    <button type="submit" class="btn-save">
+                        <i class="fas fa-paper-plane me-1"></i> Gửi OTP & Đổi mật khẩu
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ===== TAB 3: ĐƠN HÀNG ===== -->
+        <div class="tab-panel" id="tab-donhang">
+            <div class="pcard">
+                <div class="pcard-title"><i class="fas fa-box-open"></i> Đơn hàng gần đây</div>
+                @if (!donHangs.Any())
+                {
+                    <div style="text-align:center;padding:3rem 0;color:var(--muted);">
+                        <i class="fas fa-box-open" style="font-size:3rem;margin-bottom:1rem;display:block;"></i>
+                        <p>Bạn chưa có đơn hàng nào.</p>
+                        <a asp-controller="Home" asp-action="Index" style="color:var(--accent);font-weight:600;">Mua sắm ngay →</a>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var dh in donHangs)
+                    {
+                        var sc = dh.TrangThai switch { "Chờ xác nhận" => "cho", "Đang giao" => "dang", "Đã giao" => "giao", _ => "huy" };
+                        <div class="order-item">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                                <div>
+                                    <span class="order-id">#DH@dh.DonHangID</span>
+                                    <span class="order-date"><i class="fas fa-calendar-alt"></i> @dh.NgayDat.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="order-total">@dh.TongTien.ToString("N0") đ</span>
+                                    <span class="sc @sc">@dh.TrangThai</span>
+                                    <span class="sc @(dh.DaThanhToan ? "giao" : "cho")" style="font-size:.65rem;">@(dh.DaThanhToan ? "Đã TT" : "Chưa TT")</span>
+                                </div>
+                            </div>
+                            @if (dh.ChiTietDonHangs?.Any() == true)
+                            {
+                                <div class="mt-2" style="font-size:.82rem;color:var(--muted);">
+                                    @foreach (var ct in dh.ChiTietDonHangs.Take(3))
+                                    {
+                                        <span class="me-2"><i class="fas fa-camera" style="font-size:.7rem;"></i> @ct.SanPham?.TenSanPham × @ct.SoLuong</span>
+                                    }
+                                    @if (dh.ChiTietDonHangs.Count > 3)
+                                    {
+                                        <span style="color:var(--accent);">+@(dh.ChiTietDonHangs.Count - 3) SP</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                    <a asp-controller="Home" asp-action="LichSuDonHang" class="view-all-link">
+                        <i class="fas fa-list me-1"></i> Xem tất cả đơn hàng
+                    </a>
+                }
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showTab(name, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('show'));
+            document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('show');
+            btn.classList.add('active');
+        }
+
+        @if (TempData["ErrorMatKhau"] != null || TempData["SuccessMatKhau"] != null)
+        {
+                <text>document.addEventListener('DOMContentLoaded',()=>{ showTab('matkhau',document.querySelectorAll('.ptab')[1]); });</text>
+        }
+
+        function checkStrength(val) {
+            const fill=document.getElementById('strengthFill'), txt=document.getElementById('strengthText');
+            let s=0;
+            if(val.length>=6)s++; if(val.length>=10)s++; if(/[A-Z]/.test(val))s++; if(/[0-9]/.test(val))s++; if(/[^A-Za-z0-9]/.test(val))s++;
+            const lv=[{p:'20%',c:'#f87171',l:'Rất yếu'},{p:'40%',c:'#fb923c',l:'Yếu'},{p:'60%',c:'#fbbf24',l:'Trung bình'},{p:'80%',c:'#4ade80',l:'Mạnh'},{p:'100%',c:'#22d3ee',l:'Rất mạnh'}][Math.min(s,4)];
+            fill.style.width=lv.p; fill.style.background=lv.c;
+            txt.textContent=val.length?lv.l:''; txt.style.color=lv.c;
+        }
+
+        function checkMatch() {
+            const mk=document.getElementById('matKhauMoi').value, xn=document.getElementById('xacNhanMK').value, t=document.getElementById('matchText');
+            if(!xn){t.textContent='';return;}
+            t.textContent=mk===xn?'Mật khẩu khớp':'Không khớp';
+            t.style.color=mk===xn?'#4ade80':'#f87171';
+        }
+    </script>
+}

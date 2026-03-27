@@ -1,0 +1,432 @@
+﻿@{
+    ViewData["Title"] = "Xác nhận OTP - Đặt lại mật khẩu";
+}
+
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+
+    .qmk-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        max-width: 500px;
+        width: 100%;
+        padding: 50px 45px;
+    }
+
+    .qmk-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 8px 24px rgba(102,126,234,.35);
+    }
+
+    .qmk-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #2c3e50;
+        text-align: center;
+        margin-bottom: .4rem;
+    }
+
+    .qmk-subtitle {
+        color: #7f8c8d;
+        text-align: center;
+        font-size: .88rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    /* Steps */
+    .steps {
+        display: flex;
+        justify-content: center;
+        gap: .5rem;
+        margin-bottom: 2rem;
+    }
+
+    .step {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        font-size: .78rem;
+        color: #adb5bd;
+        font-weight: 600;
+    }
+
+        .step.active {
+            color: #667eea;
+        }
+
+        .step.done {
+            color: #28a745;
+        }
+
+    .step-num {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: .72rem;
+        font-weight: 700;
+        background: #e9ecef;
+        color: #6c757d;
+    }
+
+    .step.active .step-num {
+        background: #667eea;
+        color: white;
+    }
+
+    .step.done .step-num {
+        background: #28a745;
+        color: white;
+    }
+
+    .step-arrow {
+        color: #dee2e6;
+        font-size: .7rem;
+    }
+
+    /* OTP inputs */
+    .otp-inputs {
+        display: flex;
+        justify-content: center;
+        gap: .5rem;
+        margin: 1.2rem 0;
+    }
+
+    .otp-digit {
+        width: 50px;
+        height: 58px;
+        text-align: center;
+        font-size: 1.5rem;
+        font-weight: 700;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        color: #2c3e50;
+        transition: all .2s;
+    }
+
+        .otp-digit:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 .2rem rgba(102,126,234,.15);
+        }
+
+        .otp-digit.filled {
+            border-color: rgba(102,126,234,.5);
+        }
+
+    /* Timer */
+    .otp-timer {
+        text-align: center;
+        font-size: .82rem;
+        color: #7f8c8d;
+        margin-bottom: 1rem;
+    }
+
+        .otp-timer span {
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .otp-timer.expired span {
+            color: #dc3545;
+        }
+
+    .divider-line {
+        border: none;
+        border-top: 2px solid #f0f2f5;
+        margin: 1.5rem 0;
+    }
+
+    /* Password field */
+    .form-control {
+        padding: 11px 15px;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all .3s;
+    }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 .2rem rgba(102,126,234,.15);
+        }
+
+    .strength-bar {
+        height: 4px;
+        border-radius: 2px;
+        margin-top: .4rem;
+        background: #e9ecef;
+    }
+
+        .strength-bar .fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: all .3s;
+        }
+
+    .btn-reset {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        width: 100%;
+        transition: all .3s;
+        margin-bottom: .8rem;
+    }
+
+        .btn-reset:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102,126,234,.4);
+            color: white;
+        }
+
+        .btn-reset:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    .btn-resend {
+        background: white;
+        border: 2px solid #e9ecef;
+        color: #6c757d;
+        padding: 10px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: .85rem;
+        width: 100%;
+        transition: all .2s;
+        cursor: pointer;
+    }
+
+        .btn-resend:hover:not(:disabled) {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .btn-resend:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+</style>
+
+<div class="login-container">
+    <div class="qmk-card">
+
+        <!-- Steps -->
+        <div class="steps">
+            <div class="step done">
+                <div class="step-num"><i class="fas fa-check" style="font-size:.6rem;"></i></div>
+                <span>Xác minh</span>
+            </div>
+            <span class="step-arrow"><i class="fas fa-chevron-right"></i></span>
+            <div class="step active">
+                <div class="step-num">2</div>
+                <span>Nhập OTP</span>
+            </div>
+            <span class="step-arrow"><i class="fas fa-chevron-right"></i></span>
+            <div class="step active">
+                <div class="step-num">3</div>
+                <span>Mật khẩu mới</span>
+            </div>
+        </div>
+
+        <div class="qmk-icon"><i class="fas fa-envelope-open-text"></i></div>
+        <h2 class="qmk-title">Nhập mã OTP</h2>
+        <p class="qmk-subtitle">
+            Kiểm tra hộp thư email của bạn.<br />
+            Nhập mã 6 số và đặt mật khẩu mới bên dưới.
+        </p>
+
+        @if (TempData["InfoMsg"] != null)
+        {
+            <div class="alert alert-info py-2" style="font-size:.85rem;">
+                <i class="fas fa-paper-plane me-1"></i> @TempData["InfoMsg"]
+            </div>
+        }
+        @if (TempData["OtpError"] != null)
+        {
+            <div class="alert alert-danger py-2" style="font-size:.85rem;">
+                <i class="fas fa-exclamation-circle me-1"></i> @TempData["OtpError"]
+            </div>
+        }
+
+        <!-- Timer -->
+        <div class="otp-timer" id="timerWrap">
+            Hết hạn sau: <span id="timerCount">5:00</span>
+        </div>
+
+        <form asp-action="XacNhanOtpQuenMK" method="post" id="otpForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="otpNhap" id="otpFull" />
+
+            <!-- OTP Digits -->
+            <div class="otp-inputs">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <input type="text" class="otp-digit" maxlength="1"
+                           inputmode="numeric" pattern="[0-9]"
+                           id="d@i" autocomplete="off" />
+                }
+            </div>
+
+            <hr class="divider-line" />
+
+            <!-- Mật khẩu mới -->
+            <div class="mb-3">
+                <label class="form-label fw-bold">Mật khẩu mới</label>
+                <input type="password" name="matKhauMoi" id="matKhauMoi" class="form-control"
+                       placeholder="Ít nhất 6 ký tự..." required
+                       oninput="checkStrength(this.value)" />
+                <div class="strength-bar mt-1"><div class="fill" id="strengthFill" style="width:0%"></div></div>
+                <small id="strengthText" style="font-size:.75rem;"></small>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-bold">Xác nhận mật khẩu mới</label>
+                <input type="password" name="xacNhanMatKhau" id="xacNhanMK" class="form-control"
+                       placeholder="Nhập lại mật khẩu mới..." required
+                       oninput="checkMatch()" />
+                <small id="matchText" style="font-size:.75rem;"></small>
+            </div>
+
+            <button type="submit" class="btn-reset" id="btnReset" disabled>
+                <i class="fas fa-lock me-1"></i> Đặt lại mật khẩu
+            </button>
+        </form>
+
+        <!-- Gửi lại OTP -->
+        <form asp-action="GuiLaiOtpQuenMK" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="tenDangNhapOrEmail" value="" id="hiddenEmail" />
+            <button type="submit" class="btn-resend" id="btnResend" disabled>
+                <i class="fas fa-redo me-1"></i> Gửi lại OTP
+                <span id="resendTimer"></span>
+            </button>
+        </form>
+
+        <div class="text-center mt-3">
+            <a asp-action="QuenMatKhau" style="color:#667eea;font-weight:600;text-decoration:none;font-size:.85rem;">
+                <i class="fas fa-arrow-left me-1"></i> Thử lại với email khác
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== OTP Digits =====
+        const digits    = document.querySelectorAll('.otp-digit');
+        const otpFull   = document.getElementById('otpFull');
+        const btnReset  = document.getElementById('btnReset');
+
+        digits.forEach((d, i) => {
+            d.addEventListener('input', () => {
+                d.value = d.value.replace(/\D/g,'').slice(-1);
+                d.classList.toggle('filled', !!d.value);
+                if (d.value && i < 5) digits[i+1].focus();
+                updateFull();
+            });
+            d.addEventListener('keydown', e => {
+                if (e.key === 'Backspace' && !d.value && i > 0) digits[i-1].focus();
+            });
+            d.addEventListener('paste', e => {
+                e.preventDefault();
+                const p = (e.clipboardData||window.clipboardData).getData('text').replace(/\D/g,'');
+                [...p.slice(0,6)].forEach((ch,j) => {
+                    if (digits[i+j]) { digits[i+j].value=ch; digits[i+j].classList.add('filled'); }
+                });
+                digits[Math.min(i+p.length,5)].focus();
+                updateFull();
+            });
+        });
+
+        function updateFull() {
+            const v = [...digits].map(d=>d.value).join('');
+            otpFull.value = v;
+            checkSubmit();
+        }
+
+        function checkSubmit() {
+            const otp = [...digits].map(d=>d.value).join('');
+            const mk  = document.getElementById('matKhauMoi').value;
+            const xn  = document.getElementById('xacNhanMK').value;
+            btnReset.disabled = !(otp.length===6 && mk.length>=6 && mk===xn);
+        }
+
+        document.getElementById('matKhauMoi').addEventListener('input', checkSubmit);
+        document.getElementById('xacNhanMK').addEventListener('input', checkSubmit);
+        digits[0].focus();
+
+        // ===== Timer 5 phút =====
+        let total = 5 * 60;
+        const timerEl  = document.getElementById('timerCount');
+        const timerWrap= document.getElementById('timerWrap');
+
+        const mainTimer = setInterval(() => {
+            total--;
+            const m = Math.floor(total/60), s = total%60;
+            timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+            if (total <= 0) {
+                clearInterval(mainTimer);
+                timerWrap.classList.add('expired');
+                timerEl.textContent = 'Hết hạn';
+                btnReset.disabled = true;
+            }
+        }, 1000);
+
+        // ===== Cooldown gửi lại 60s =====
+        let cool = 60;
+        const resendEl = document.getElementById('resendTimer');
+        const btnResend= document.getElementById('btnResend');
+        const coolTimer = setInterval(() => {
+            cool--;
+            resendEl.textContent = cool > 0 ? ` (${cool}s)` : '';
+            if (cool <= 0) { btnResend.disabled = false; clearInterval(coolTimer); }
+        }, 1000);
+
+        // ===== Password strength =====
+        function checkStrength(val) {
+            const fill=document.getElementById('strengthFill'), txt=document.getElementById('strengthText');
+            let s=0;
+            if(val.length>=6)s++; if(val.length>=10)s++;
+            if(/[A-Z]/.test(val))s++; if(/[0-9]/.test(val))s++; if(/[^A-Za-z0-9]/.test(val))s++;
+            const lv=[{p:'20%',c:'#dc3545',l:'Rất yếu'},{p:'40%',c:'#fd7e14',l:'Yếu'},
+                      {p:'60%',c:'#ffc107',l:'Trung bình'},{p:'80%',c:'#28a745',l:'Mạnh'},
+                      {p:'100%',c:'#20c997',l:'Rất mạnh'}][Math.min(s,4)];
+            fill.style.cssText=`width:${lv.p};background:${lv.c}`;
+            txt.textContent=val.length?lv.l:''; txt.style.color=lv.c;
+        }
+
+        function checkMatch() {
+            const mk=document.getElementById('matKhauMoi').value;
+            const xn=document.getElementById('xacNhanMK').value;
+            const t=document.getElementById('matchText');
+            if(!xn){t.textContent='';checkSubmit();return;}
+            t.textContent=mk===xn?'✓ Khớp':'✗ Không khớp';
+            t.style.color=mk===xn?'#28a745':'#dc3545';
+            checkSubmit();
+        }
+    </script>
+}

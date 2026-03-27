@@ -1,0 +1,360 @@
+﻿@{
+    ViewData["Title"] = "Xác nhận OTP";
+    var purpose = Context.Session.GetString("Otp_Purpose");
+    var purposeText = purpose == "doi-mat-khau" ? "Đổi mật khẩu" : "Cập nhật thông tin";
+}
+
+<style>
+    @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+        --bg: #06080f;
+        --card-bg: rgba(14,20,38,.88);
+        --accent: #4f8ef7;
+        --accent2: #764ba2;
+        --text: #f0f4ff;
+        --muted: #7a8aaa;
+        --border: rgba(255,255,255,.07);
+        --green: #4ade80;
+        --red: #f87171;
+    }
+
+    body {
+        background: var(--bg);
+        font-family: 'DM Sans',sans-serif;
+        color: var(--text);
+    }
+
+    .otp-wrap {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+    }
+
+    .otp-card {
+        width: 100%;
+        max-width: 440px;
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+    }
+
+    .otp-icon {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg,var(--accent),var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 1.2rem;
+        box-shadow: 0 8px 24px rgba(79,142,247,.35);
+    }
+
+    .otp-title {
+        font-family: 'Bebas Neue',sans-serif;
+        font-size: 2rem;
+        letter-spacing: 1.5px;
+        color: var(--text);
+        margin-bottom: .4rem;
+    }
+
+    .otp-subtitle {
+        color: var(--muted);
+        font-size: .88rem;
+        margin-bottom: 1.8rem;
+        line-height: 1.6;
+    }
+
+        .otp-subtitle strong {
+            color: var(--text);
+        }
+
+    /* Timer */
+    .otp-timer {
+        font-size: .8rem;
+        color: var(--muted);
+        margin-bottom: 1.5rem;
+    }
+
+        .otp-timer span {
+            font-weight: 700;
+            color: var(--accent);
+            font-size: .95rem;
+        }
+
+        .otp-timer.expired span {
+            color: var(--red);
+        }
+
+    /* OTP Inputs */
+    .otp-inputs {
+        display: flex;
+        justify-content: center;
+        gap: .6rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .otp-digit {
+        width: 52px;
+        height: 62px;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: 700;
+        background: rgba(255,255,255,.04);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        color: var(--text);
+        font-family: 'DM Sans',sans-serif;
+        transition: all .2s;
+        caret-color: var(--accent);
+    }
+
+        .otp-digit:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(79,142,247,.08);
+        }
+
+        .otp-digit.filled {
+            border-color: rgba(79,142,247,.5);
+        }
+
+    /* Alert */
+    .palert {
+        padding: .7rem 1rem;
+        border-radius: 10px;
+        font-size: .85rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+        .palert.ok {
+            background: rgba(74,222,128,.1);
+            border: 1px solid rgba(74,222,128,.25);
+            color: var(--green);
+        }
+
+        .palert.err {
+            background: rgba(248,113,113,.1);
+            border: 1px solid rgba(248,113,113,.25);
+            color: var(--red);
+        }
+
+        .palert.info {
+            background: rgba(79,142,247,.1);
+            border: 1px solid rgba(79,142,247,.25);
+            color: var(--accent);
+        }
+
+    /* Buttons */
+    .btn-verify {
+        width: 100%;
+        padding: .85rem;
+        border: none;
+        border-radius: 12px;
+        background: linear-gradient(135deg,var(--accent),var(--accent2));
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        font-family: 'DM Sans',sans-serif;
+        cursor: pointer;
+        transition: all .3s;
+        margin-bottom: .8rem;
+    }
+
+        .btn-verify:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(79,142,247,.4);
+        }
+
+        .btn-verify:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+    .btn-resend {
+        background: transparent;
+        border: 1.5px solid var(--border);
+        color: var(--muted);
+        padding: .65rem;
+        border-radius: 10px;
+        font-size: .85rem;
+        font-weight: 600;
+        font-family: 'DM Sans',sans-serif;
+        cursor: pointer;
+        transition: all .2s;
+        width: 100%;
+    }
+
+        .btn-resend:hover:not(:disabled) {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .btn-resend:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+    .back-link {
+        display: block;
+        margin-top: 1.2rem;
+        color: var(--muted);
+        font-size: .82rem;
+        text-decoration: none;
+    }
+
+        .back-link:hover {
+            color: var(--accent);
+        }
+</style>
+
+<div class="otp-wrap">
+    <div class="otp-card">
+        <div class="otp-icon">
+            @if (purpose == "doi-mat-khau")
+            {
+                <i class="fas fa-lock"></i>
+            }
+            else
+            {
+
+                <i class="fas fa-user-edit"></i>
+            }
+        </div>
+
+        <div class="otp-title">Xác nhận OTP</div>
+        <p class="otp-subtitle">
+            Mã OTP cho <strong>@purposeText</strong><br />
+            đã được gửi đến email của bạn.<br />
+            Mã có hiệu lực trong <strong style="color:var(--accent)">5 phút</strong>.
+        </p>
+
+        @if (TempData["InfoMsg"] != null)
+        {
+            <div class="palert info"><i class="fas fa-paper-plane"></i> @TempData["InfoMsg"]</div>
+        }
+        @if (TempData["OtpError"] != null)
+        {
+            <div class="palert err"><i class="fas fa-exclamation-circle"></i> @TempData["OtpError"]</div>
+        }
+
+        <!-- Đếm ngược -->
+        <div class="otp-timer" id="timerWrap">
+            Hết hạn sau: <span id="timerCount">5:00</span>
+        </div>
+
+        <!-- Form nhập OTP -->
+        <form asp-action="XacNhanOtp" method="post" id="otpForm">
+            @Html.AntiForgeryToken()
+            <!-- Hidden input tổng hợp -->
+            <input type="hidden" name="otpNhap" id="otpFull" />
+
+            <div class="otp-inputs">
+                @for (int i = 0; i < 6; i++)
+                {
+                    <input type="text" class="otp-digit" maxlength="1"
+                           inputmode="numeric" pattern="[0-9]"
+                           id="d@i" autocomplete="off" />
+                }
+            </div>
+
+            <button type="submit" class="btn-verify" id="btnVerify" disabled>
+                <i class="fas fa-check-circle me-1"></i> Xác nhận
+            </button>
+        </form>
+
+        <!-- Gửi lại OTP -->
+        <form asp-action="GuiLaiOtp" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-resend" id="btnResend" disabled>
+                <i class="fas fa-redo me-1"></i> Gửi lại OTP
+                <span id="resendTimer"></span>
+            </button>
+        </form>
+
+        <a asp-action="ThongTinCaNhan" class="back-link">
+            <i class="fas fa-arrow-left me-1"></i> Quay lại thông tin cá nhân
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // ===== OTP Digit inputs =====
+        const digits = document.querySelectorAll('.otp-digit');
+        const otpFull   = document.getElementById('otpFull');
+        const btnVerify = document.getElementById('btnVerify');
+
+        digits.forEach((d, i) => {
+            d.addEventListener('input', e => {
+                // Chỉ cho số
+                d.value = d.value.replace(/\D/g, '').slice(-1);
+                if (d.value) { d.classList.add('filled'); if (i < 5) digits[i+1].focus(); }
+                else d.classList.remove('filled');
+                updateFull();
+            });
+            d.addEventListener('keydown', e => {
+                if (e.key === 'Backspace' && !d.value && i > 0) digits[i-1].focus();
+            });
+            d.addEventListener('paste', e => {
+                e.preventDefault();
+                const paste = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+                [...paste.slice(0,6)].forEach((ch, j) => {
+                    if (digits[i+j]) { digits[i+j].value = ch; digits[i+j].classList.add('filled'); }
+                });
+                const next = Math.min(i + paste.length, 5);
+                digits[next].focus();
+                updateFull();
+            });
+        });
+
+        function updateFull() {
+            const val = [...digits].map(d => d.value).join('');
+            otpFull.value = val;
+            btnVerify.disabled = val.length < 6;
+        }
+
+        digits[0].focus();
+
+        // ===== Đếm ngược 5 phút =====
+        let total = 5 * 60;
+        const timerEl  = document.getElementById('timerCount');
+        const timerWrap= document.getElementById('timerWrap');
+        const btnResend= document.getElementById('btnResend');
+        const resendEl = document.getElementById('resendTimer');
+
+        // Nút gửi lại khóa 60s
+        let resendCool = 60;
+        const resendInterval = setInterval(() => {
+            resendCool--;
+            resendEl.textContent = resendCool > 0 ? ` (${resendCool}s)` : '';
+            if (resendCool <= 0) {
+                btnResend.disabled = false;
+                clearInterval(resendInterval);
+            }
+        }, 1000);
+
+        const mainTimer = setInterval(() => {
+            total--;
+            const m = Math.floor(total / 60);
+            const s = total % 60;
+            timerEl.textContent = `${m}:${s.toString().padStart(2,'0')}`;
+            if (total <= 0) {
+                clearInterval(mainTimer);
+                timerWrap.classList.add('expired');
+                timerEl.textContent = 'Hết hạn';
+                btnVerify.disabled = true;
+            }
+        }, 1000);
+    </script>
+}

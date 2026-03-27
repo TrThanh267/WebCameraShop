@@ -55,7 +55,7 @@
 }
 
 <style>
-    @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap');
+    @@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap');
     @@import url("https://api.fontshare.com/v2/css?f[]=clash-display@400,600,700&display=swap");
 
     :root {
@@ -80,10 +80,33 @@
             --slide-gap: 1.18;
         }
     }
+    /* ===== SCROLL REVEAL ===== */
+    .reveal {
+        opacity: 0;
+        transform: translateY(36px);
+        transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
+    }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+    .stagger-det > * {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+    }
+
+        .stagger-det > *.visible {
+            opacity: 1;
+            transform: none;
+        }
+
 
     body {
         background: var(--bg);
-        font-family: 'DM Sans',sans-serif;
+        font-family: 'Inter','DM Sans',sans-serif;
         color: var(--text);
     }
 
@@ -120,8 +143,8 @@
         border-radius: 18px;
         overflow: hidden;
         background: rgba(6,8,15,1);
-        border: 1px solid var(--border);
-        box-shadow: 0 20px 60px rgba(0,0,0,.5);
+        border: none;
+        box-shadow: 0 20px 50px rgba(0,0,0,.4);
     }
 
     /* ===== SLIDER (giống VSCode) ===== */
@@ -275,7 +298,7 @@
         position: absolute;
         top: 50%;
         left: 50%;
-        object-fit: cover;
+        object-fit: contain;
         transform: translate(-50%,-50%) scale(1.25) translate3d(var(--bgPosX,0%),var(--bgPosY,0%),0);
         transition: filter var(--slide-dur) var(--slide-ease);
     }
@@ -415,12 +438,12 @@
         height: 480px;
         background: linear-gradient(135deg,rgba(14,24,48,.9),rgba(6,8,15,1));
         border-radius: 18px;
-        border: 1px solid var(--border);
+        border: none;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        box-shadow: 0 20px 60px rgba(0,0,0,.5);
+        box-shadow: 0 20px 50px rgba(0,0,0,.4);
     }
 
         .det-img-single img {
@@ -955,7 +978,7 @@
             </ol>
         </nav>
 
-        <div class="row g-4">
+        <div class="row g-4 reveal">
 
             <!-- ===== ẢNH ===== -->
             <div class="col-lg-6">
@@ -1153,7 +1176,7 @@
         </div>
 
         <!-- MÔ TẢ & THÔNG SỐ -->
-        <div class="det-desc-wrap">
+        <div class="det-desc-wrap reveal">
             <h3><i class="fas fa-align-left" style="color:var(--accent);font-size:1.2rem;margin-right:.4rem;"></i>Mô tả sản phẩm</h3>
             <p class="lead">@Model.MoTa</p>
 
@@ -1190,7 +1213,7 @@
         <!-- SẢN PHẨM LIÊN QUAN -->
         @if (ViewBag.SanPhamLienQuan != null && ((List<SanPham>)ViewBag.SanPhamLienQuan).Any())
         {
-            <div class="rel-section">
+            <div class="rel-section reveal">
                 <h3><i class="fas fa-th" style="color:var(--accent);font-size:1.2rem;margin-right:.4rem;"></i>Sản phẩm liên quan</h3>
                 <div class="row g-3">
                     @foreach (var item in (List<SanPham>)ViewBag.SanPhamLienQuan)
@@ -1368,6 +1391,29 @@
         }
 
         function updateCartCount(n) { const b=document.querySelector('.cart-badge'); if(b) b.textContent=n; }
+
+
+        // ===== SCROLL REVEAL =====
+        const ro = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    ro.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+        // Stagger det
+        const sd = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    [...e.target.children].forEach((c,i) => setTimeout(() => c.classList.add('visible'), i*80));
+                    sd.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('.stagger-det').forEach(el => sd.observe(el));
 
         // ===== INIT =====
         window.addEventListener('DOMContentLoaded', () => {

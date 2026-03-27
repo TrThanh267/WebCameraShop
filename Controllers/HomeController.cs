@@ -19,37 +19,34 @@ namespace Assigmemt_Thanh_C4.Controllers
         // Trang chủ
         public async Task<IActionResult> Index(int? danhMucId, string searchString, string sortOrder)
         {
-            ViewBag.DanhMucs = await _context.DanhMucs.ToListAsync();
             ViewBag.CurrentDanhMuc = danhMucId;
             ViewBag.CurrentSearch = searchString;
             ViewBag.CurrentSort = sortOrder;
 
-            var sanPhams = _context.SanPhams.Include(s => s.DanhMuc).AsQueryable();
+            ViewBag.DanhMucs = await _context.DanhMucs.ToListAsync();
 
-            // Lọc theo danh mục
+            var query = _context.SanPhams
+                .Include(s => s.DanhMuc)
+                .Include(s => s.ChiTietSanPham)
+                    .ThenInclude(ct => ct.MauSacSanPhams)
+                .AsQueryable();
+
             if (danhMucId.HasValue)
-            {
-                sanPhams = sanPhams.Where(s => s.DanhMucID == danhMucId);
-            }
+                query = query.Where(s => s.DanhMucID == danhMucId.Value);
 
-            // Tìm kiếm
-            if (!string.IsNullOrEmpty(searchString))
-            {
-                sanPhams = sanPhams.Where(s => s.TenSanPham.Contains(searchString)
-                    || s.MoTa.Contains(searchString));
-            }
+            if (!string.IsNullOrWhiteSpace(searchString))
+                query = query.Where(s => s.TenSanPham.Contains(searchString));
 
-            // Sắp xếp
-            sanPhams = sortOrder switch
+            query = sortOrder switch
             {
-                "price_asc" => sanPhams.OrderBy(s => s.Gia),
-                "price_desc" => sanPhams.OrderByDescending(s => s.Gia),
-                "name_asc" => sanPhams.OrderBy(s => s.TenSanPham),
-                "name_desc" => sanPhams.OrderByDescending(s => s.TenSanPham),
-                _ => sanPhams.OrderByDescending(s => s.NgayThem)
+                "price_asc" => query.OrderBy(s => s.Gia),
+                "price_desc" => query.OrderByDescending(s => s.Gia),
+                "name_asc" => query.OrderBy(s => s.TenSanPham),
+                _ => query.OrderByDescending(s => s.NgayThem)
             };
 
-            return View(await sanPhams.ToListAsync());
+            var model = await query.ToListAsync();
+            return View(model);
         }
 
         // Chi tiết sản phẩm
